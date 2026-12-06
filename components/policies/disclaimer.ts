@@ -73,7 +73,7 @@ export const S04_PARA1: Para = [
 export const S05_PARA1: Para = [
   {
     t: "txt",
-    v: "Litsaber sells for $39.99 a unit. Where you see a higher struck-through price next to it, that figure is the manufacturer's suggested retail price (MSRP) of $49.99. It is a reference price, not a price we previously charged for any particular period, and the difference is not a sale, a discount or a limited-time offer.",
+    v: "Litsaber sells for $49.99 a unit, the manufacturer's suggested retail price (MSRP). Where you see a lower price with a higher price struck through next to it, the struck-through figure is the price we regularly charge, and the lower price is a temporary offer that applies for the period stated with it.",
   },
 ];
 

@@ -48,6 +48,18 @@ afterEach(() => {
 });
 
 describe("offer rendering", () => {
+  it("renders the regular $49.99 single and $99.98 2-pack with no struck anchor (ADR-013)", () => {
+    render(<Harness basePrice={49.99} />);
+    const single = within(screen.getByTestId("offer-single"));
+    expect(single.getByTestId("price").textContent).toBe("$49.99");
+    expect(single.queryByTestId("msrp")).toBeNull();
+    expect(single.getByText("+ $5.99 shipping")).toBeTruthy();
+    const pack = within(screen.getByTestId("offer-two_pack"));
+    expect(pack.getByTestId("price").textContent).toBe("$99.98");
+    expect(pack.queryByTestId("msrp")).toBeNull();
+    expect(pack.getByText("Free shipping")).toBeTruthy();
+  });
+
   it("renders the single at $39.99 followed by the struck $49.99 MSRP, plus $5.99 shipping", () => {
     render(<Harness basePrice={39.99} />);
     const single = within(screen.getByTestId("offer-single"));

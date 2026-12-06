@@ -45,7 +45,7 @@ export function quoteOffer(
     id: offerForQty(q),
     qty: q,
     price: getLinePrice(q, base, campaign),
-    msrp: getAnchorLinePrice(q, campaign),
+    msrp: getAnchorLinePrice(q, campaign, base),
     anchorLabel: getAnchorLabel(q, campaign),
     // q is always >= 1 here, so this is never null.
     shipping: getDisplayShipping(q, campaign) ?? 0,

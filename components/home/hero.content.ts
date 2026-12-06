@@ -17,7 +17,7 @@ export const HEADLINE_MOBILE = {
 export const SUBHEADLINE =
   "An interactive 510 battery engineered for festivals, nightlife, and the moments worth showing off. Built to last long after the lights come up.";
 
-/** Rendered as "GET YOURS · $39.99". The MSRP anchor lives on the PDP. */
+/** Rendered as "GET YOURS · $49.99" (the regular price, ADR-013). */
 export const CTA_PRIMARY = {
   label: "GET YOURS",
   price: BASE_UNIT_PRICE,
