@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getAuthorName, getPost } from "@/lib/blog/hubspot";
 import { BLOG_ORIGIN, formatPostDate, readingMinutes } from "@/lib/blog/posts";
+import { BASE_UNIT_PRICE, formatPrice } from "@/lib/cart/pricing";
 
 // Drafts are visible to anyone holding the storefront preview cookie
 // (visit any page with ?preview=<MAINTENANCE_BYPASS_TOKEN>, see middleware.ts).
@@ -127,7 +128,7 @@ export default async function BlogPostPage({ params }: Props) {
             href="/shop/litsaber-og"
             className="rounded-pill bg-cta px-lg py-sm font-label text-eyebrow uppercase tracking-widest text-text-primary shadow-glow-cta transition-shadow hover:shadow-glow-cta-hover"
           >
-            Shop $39.99
+            Shop {formatPrice(BASE_UNIT_PRICE)}
           </Link>
         </div>
       </aside>

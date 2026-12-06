@@ -10,7 +10,7 @@ import { REVIEWS_ENABLED } from "@/lib/reviews";
 import { getActiveCampaign } from "@/lib/campaign/getActiveCampaign";
 
 const PDP_DESCRIPTION =
-  "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. Free shipping on 2+.";
+  "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $49.99. Free shipping on 2+.";
 
 // The description names the shipping offer, which a campaign changes
 // (lib/campaign), so metadata is resolved per request.
@@ -44,7 +44,9 @@ export default async function PDPPage() {
     : BASE_UNIT_PRICE;
 
   // Product structured data. Price is the floor-guarded live Shopify price, so
-  // search results can never advertise less than $39.99.
+  // search results can never advertise less than $39.99 (MAP). The MSRP list
+  // price is only included while it is above the price.
+  const offerPrice = getDisplayUnitPrice(basePrice);
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -56,14 +58,18 @@ export default async function PDPPage() {
       "@type": "Offer",
       url: "https://getlitsaber.com/shop/litsaber-og",
       priceCurrency: "USD",
-      price: getDisplayUnitPrice(basePrice).toFixed(2),
+      price: offerPrice.toFixed(2),
       availability: available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        priceType: "https://schema.org/ListPrice",
-        price: MSRP_UNIT_PRICE.toFixed(2),
-        priceCurrency: "USD",
-      },
+      ...(MSRP_UNIT_PRICE > offerPrice
+        ? {
+            priceSpecification: {
+              "@type": "UnitPriceSpecification",
+              priceType: "https://schema.org/ListPrice",
+              price: MSRP_UNIT_PRICE.toFixed(2),
+              priceCurrency: "USD",
+            },
+          }
+        : {}),
     },
   };
 

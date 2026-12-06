@@ -1,10 +1,11 @@
 // SINGLE SOURCE for all storefront display pricing (D2C only; wholesale and
 // B2B pricing live elsewhere and are not governed by this file).
 //
-// Pricing model (locked 2026-10-05, ADR-009): every unit sells at MAP, $39.99,
-// permanently. MSRP is $49.99 and is only ever shown struck through as the
-// anchor. There are no quantity tiers: N units cost N x $39.99. The only perk
-// for buying two or more is free shipping (see lib/shipping.ts).
+// Pricing model (ADR-013, from 2026-12-17, supersedes ADR-009's $39.99 MAP):
+// every unit sells at the $49.99 retail price. There are no quantity tiers: N
+// units cost N x $49.99. The only perk for buying two or more is free shipping
+// (see lib/shipping.ts). With the price equal to MSRP there is no struck-through
+// anchor (MsrpPrice and showsMsrpAnchor hide an anchor that is not higher).
 //
 // Shopify is the source of truth for charged amounts (the Silver variant's
 // price and compare-at price). This file mirrors it so the storefront never
@@ -14,22 +15,24 @@
 // Campaign exception (ADR-012): while a campaign is active (lib/campaign), an
 // order of two or more takes the campaign's multi-unit discount once, mirroring
 // a Shopify automatic discount. The floor moves by exactly that amount and no
-// further. With no campaign active every function below behaves as ADR-009.
+// further. With no campaign active every function below behaves as ADR-013.
 
 import { currentCampaign } from "@/lib/campaign/runtime";
 import type { Campaign } from "@/lib/campaign/types";
 
 export const MAX_QTY = 5;
 
-/** The permanent sell price (MAP). Fallback when no live Shopify price is passed in. */
-export const BASE_UNIT_PRICE = 39.99;
+/** The regular sell price. Fallback when no live Shopify price is passed in. */
+export const BASE_UNIT_PRICE = 49.99;
 
-/** MSRP. Display-only anchor, always rendered struck through and labeled "MSRP". */
+/** MSRP. Display-only anchor, rendered struck through only when above the price. */
 export const MSRP_UNIT_PRICE = 49.99;
 
 /**
- * No displayed unit price may ever go below this, for any quantity. Equal to
- * MAP. A multi-unit price must be at least PRICE_FLOOR x qty.
+ * No displayed unit price may ever go below this, for any quantity: MAP, the
+ * published minimum advertised price, which stays $39.99 when the regular price
+ * returns to $49.99 (ADR-013). A multi-unit price must be at least
+ * PRICE_FLOOR x qty.
  */
 export const PRICE_FLOOR = 39.99;
 
@@ -88,13 +91,16 @@ export function getMsrpLinePrice(qty: number): number {
  */
 export function getAnchorLinePrice(
   qty: number,
-  campaign: Campaign | null = currentCampaign()
+  campaign: Campaign | null = currentCampaign(),
+  base: number = BASE_UNIT_PRICE
 ): number {
   const q = clampQty(qty);
   const discount = getCampaignDiscount(q, campaign);
   if (campaign && discount > 0) {
-    // Sale price plus the saving the campaign states for it.
-    return round2(getRegularLinePrice(q) - discount + campaign.pricing.multiUnitSaving);
+    // Sale price plus the saving the campaign states for it, from the live
+    // price (it used the fallback constant, which was only right while the
+    // two were equal).
+    return round2(getRegularLinePrice(q, base) - discount + campaign.pricing.multiUnitSaving);
   }
   return getMsrpLinePrice(q);
 }

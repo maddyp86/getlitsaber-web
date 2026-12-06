@@ -18,20 +18,25 @@ import { HOLIDAY_2026 } from "@/lib/campaign/holiday2026";
 const cents = (n: number) => Math.round(n * 100);
 
 describe("pricing constants", () => {
-  it("sells at MAP $39.99 against a $49.99 MSRP", () => {
-    expect(BASE_UNIT_PRICE).toBe(39.99);
+  it("sells at the $49.99 retail price, with MAP $39.99 as the floor (ADR-013)", () => {
+    expect(BASE_UNIT_PRICE).toBe(49.99);
     expect(MSRP_UNIT_PRICE).toBe(49.99);
     expect(PRICE_FLOOR).toBe(39.99);
   });
 });
 
 describe("per-unit price floor", () => {
-  it("prices a single at $39.99", () => {
-    expect(getLinePrice(1)).toBe(39.99);
+  it("prices a single at $49.99", () => {
+    expect(getLinePrice(1)).toBe(49.99);
   });
 
-  it("prices the 2-pack at $79.98, never below 2 x $39.99", () => {
-    expect(getLinePrice(2)).toBe(79.98);
+  it("prices the 2-pack at $99.98, never below 2 x $39.99", () => {
+    expect(getLinePrice(2)).toBe(99.98);
+  });
+
+  it("still prices a live $39.99 (MAP) variant at the floor, not below", () => {
+    expect(getLinePrice(1, 39.99)).toBe(39.99);
+    expect(getLinePrice(2, 39.99)).toBe(79.98);
   });
 
   it.each(Array.from({ length: MAX_QTY }, (_, i) => i + 1))(
@@ -65,7 +70,7 @@ describe("per-unit price floor", () => {
   });
 
   it("clamps out-of-range quantities into 1..MAX_QTY", () => {
-    expect(getLinePrice(0)).toBe(39.99);
+    expect(getLinePrice(0)).toBe(49.99);
     expect(getLinePrice(99)).toBe(getLinePrice(MAX_QTY));
   });
 });
@@ -98,7 +103,7 @@ describe("MSRP anchor", () => {
 describe("holiday campaign pricing", () => {
   it("is off by default", () => {
     expect(getCampaignDiscount(2)).toBe(0);
-    expect(getLinePrice(2)).toBe(79.98);
+    expect(getLinePrice(2)).toBe(99.98);
   });
 
   it("leaves a single at $39.99 and never lets it go lower", () => {
@@ -125,9 +130,9 @@ describe("holiday campaign pricing", () => {
   });
 
   it("anchors a discounted line on its regular price, a single on MSRP", () => {
-    expect(getAnchorLinePrice(1, HOLIDAY_2026)).toBe(49.99);
+    expect(getAnchorLinePrice(1, HOLIDAY_2026, 39.99)).toBe(49.99);
     expect(getAnchorLabel(1, HOLIDAY_2026)).toBe("MSRP");
-    expect(getAnchorLinePrice(2, HOLIDAY_2026)).toBe(79.99);
+    expect(getAnchorLinePrice(2, HOLIDAY_2026, 39.99)).toBe(79.99);
     expect(getAnchorLabel(2, HOLIDAY_2026)).toBe("was");
     expect(getAnchorLinePrice(2, null)).toBe(99.98);
   });

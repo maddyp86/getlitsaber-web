@@ -12,21 +12,23 @@ describe("offerForQty", () => {
 });
 
 describe("quoteOffer", () => {
-  it("quotes the single at $39.99 against $49.99 MSRP, plus $5.99 shipping", () => {
-    expect(quoteOffer(1)).toEqual({ id: "single", qty: 1, price: 39.99, msrp: 49.99, anchorLabel: "MSRP", shipping: 5.99, discounted: false });
+  it("quotes the single at $49.99 with no anchor, plus $5.99 shipping", () => {
+    expect(quoteOffer(1)).toEqual({ id: "single", qty: 1, price: 49.99, msrp: 49.99, anchorLabel: "MSRP", shipping: 5.99, discounted: false });
   });
 
-  it("quotes the 2-pack at $79.98 against $99.98 MSRP, shipping free", () => {
-    expect(quoteOffer(2)).toEqual({ id: "two_pack", qty: 2, price: 79.98, msrp: 99.98, anchorLabel: "MSRP", shipping: 0, discounted: false });
+  it("quotes the 2-pack at $99.98 with no anchor, shipping free", () => {
+    expect(quoteOffer(2)).toEqual({ id: "two_pack", qty: 2, price: 99.98, msrp: 99.98, anchorLabel: "MSRP", shipping: 0, discounted: false });
   });
 
   it("quotes custom quantities linearly with free shipping", () => {
-    expect(quoteOffer(3)).toEqual({ id: "custom_qty", qty: 3, price: 119.97, msrp: 149.97, anchorLabel: "MSRP", shipping: 0, discounted: false });
+    expect(quoteOffer(3)).toEqual({ id: "custom_qty", qty: 3, price: 149.97, msrp: 149.97, anchorLabel: "MSRP", shipping: 0, discounted: false });
   });
 
-  it("hides the MSRP anchor if the live price is not below MSRP", () => {
-    expect(showsMsrpAnchor(quoteOffer(1))).toBe(true);
-    expect(showsMsrpAnchor(quoteOffer(1, 49.99))).toBe(false);
+  it("shows the MSRP anchor only when the live price is below MSRP", () => {
+    expect(showsMsrpAnchor(quoteOffer(1))).toBe(false);
+    expect(showsMsrpAnchor(quoteOffer(2))).toBe(false);
+    expect(showsMsrpAnchor(quoteOffer(1, 39.99))).toBe(true);
+    expect(quoteOffer(2, 39.99)).toMatchObject({ price: 79.98, msrp: 99.98 });
   });
 });
 
