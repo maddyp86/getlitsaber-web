@@ -54,8 +54,10 @@ export default function AnnouncementBar({ phaseId, messages, href }: Announcemen
         <span
           key={m.id}
           aria-hidden={i !== active}
-          className={`absolute inset-0 flex items-center justify-center px-3 whitespace-nowrap transition-opacity duration-500 ${
-            i === active ? "opacity-100" : "opacity-0"
+          // The outgoing line fades out first and the incoming one waits for
+          // it, so two messages are never readable on top of each other.
+          className={`absolute inset-0 flex items-center justify-center px-3 whitespace-nowrap transition-opacity duration-300 ${
+            i === active ? "opacity-100 delay-300" : "opacity-0"
           }`}
         >
           <span className="sm:hidden">
