@@ -27,9 +27,9 @@ describe("the holiday switch", () => {
     expect(await resolveCampaign(broken, at("2026-11-25T12:00:00-08:00"))).toBeNull();
   });
 
-  it("turns itself off after Dec 16, 11:59pm Pacific, with the switch still on", async () => {
-    expect(await resolveCampaign(on, at("2026-12-16T23:59:59-08:00"))).toBe(HOLIDAY_2026);
-    expect(await resolveCampaign(on, at("2026-12-17T00:00:00-08:00"))).toBeNull();
+  it("turns itself off after Dec 17, 11:59pm Pacific, with the switch still on", async () => {
+    expect(await resolveCampaign(on, at("2026-12-17T23:59:59-08:00"))).toBe(HOLIDAY_2026);
+    expect(await resolveCampaign(on, at("2026-12-18T00:00:00-08:00"))).toBeNull();
     expect(isWithinWindow(HOLIDAY_2026, at("2027-01-05T00:00:00-08:00"))).toBe(false);
   });
 
@@ -49,13 +49,13 @@ describe("announcement bar schedule (Pacific)", () => {
     ["2026-12-13T00:00:00-08:00", "D"],
     ["2026-12-14T23:59:59-08:00", "D"],
     ["2026-12-15T00:00:00-08:00", "E"],
-    ["2026-12-16T23:59:59-08:00", "E"],
+    ["2026-12-17T23:59:59-08:00", "E"],
   ])("%s is phase %s", (iso, phase) => {
     expect(activeBarPhase(HOLIDAY_2026, at(iso))?.id).toBe(phase);
   });
 
-  it("shows no bar from Dec 17", () => {
-    expect(activeBarPhase(HOLIDAY_2026, at("2026-12-17T00:00:00-08:00"))).toBeNull();
+  it("shows no bar from Dec 18", () => {
+    expect(activeBarPhase(HOLIDAY_2026, at("2026-12-18T00:00:00-08:00"))).toBeNull();
   });
 
   it("has no gaps or overlaps between phases", () => {
