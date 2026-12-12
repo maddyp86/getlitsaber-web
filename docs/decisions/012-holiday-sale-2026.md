@@ -110,3 +110,9 @@ sticky offsets read, so the regular site's layout is byte-for-byte unaffected.
 - `/policies/disclaimer` still says the struck price "is not a sale, a discount
   or a limited-time offer". That stays true of the $49.99 MSRP anchor, but reads
   oddly beside the campaign. Open with Matt.
+
+## Amendment 2026-12-12: end moved to Dec 17
+
+Matt extended the sale by one day. The campaign and the Shopify automatic
+discount now both end Thu Dec 17, 2026, 11:59pm Pacific (2026-12-18 08:00 UTC).
+References to Dec 16 above describe the original decision.
