@@ -1,7 +1,7 @@
 // SINGLE SOURCE for all storefront display pricing (D2C only; wholesale and
 // B2B pricing live elsewhere and are not governed by this file).
 //
-// Pricing model (ADR-013, from 2026-12-17, supersedes ADR-009's $39.99 MAP):
+// Pricing model (ADR-013, from 2026-12-18, supersedes ADR-009's $39.99 MAP):
 // every unit sells at the $49.99 retail price. There are no quantity tiers: N
 // units cost N x $49.99. The only perk for buying two or more is free shipping
 // (see lib/shipping.ts). With the price equal to MSRP there is no struck-through

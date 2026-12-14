@@ -1,6 +1,6 @@
 # ADR-013: Regular Price Returns to $49.99
 
-**Status:** Accepted (2026-12-06), effective 2026-12-17 00:00 Pacific
+**Status:** Accepted (2026-12-06), effective 2026-12-18 00:00 Pacific (moved from Dec 17 when the sale was extended a day)
 **Supersedes:** the price in ADR-009 ("every unit sells at $39.99, permanently").
 ADR-009's offer structure, shipping rule and the $39.99 floor stay.
 **Related:** ADR-012 (Holiday Sale 2026), the LITFAM10 repeat-purchase code
@@ -15,7 +15,7 @@ and at a $39.99 everyday price it charged $29.99 instead.
 
 ## Decision
 
-**Price.** From the moment the Holiday Sale ends (2026-12-17 00:00 Pacific),
+**Price.** From the moment the Holiday Sale ends (2026-12-18 00:00 Pacific),
 the Silver variant sells at **$49.99** in Shopify, with no compare-at price.
 
 | Offer | Price | Anchor | Shipping |
@@ -33,7 +33,7 @@ it and no further, the same guard as before.
 nothing. A repeat single is $39.99 (plus shipping) and a repeat Two Pack is
 $89.98, both at or above the floor.
 
-**Cutover.** One scheduled step at 2026-12-17 00:00 Pacific: merge this change
+**Cutover.** One scheduled step at 2026-12-18 00:00 Pacific: merge this change
 to `main`, wait for the production deploy, then set the Shopify price. In that
 order, a shopper in the gap sees $49.99 and is charged $39.99, never the
 reverse. If the step fails, both sides stay at $39.99 and agree.
