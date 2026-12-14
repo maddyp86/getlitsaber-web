@@ -76,10 +76,18 @@ describe("announcement bar schedule (Pacific)", () => {
     }
   });
 
-  it("makes no Christmas delivery claim in the final phase", () => {
-    const last = HOLIDAY_2026.bar.phases.find((p) => p.id === "E");
-    for (const m of last?.messages ?? []) {
-      expect(text(m.desktop)).not.toMatch(/christmas/i);
+  // The Christmas delivery cutoff is the end of Dec 17 Pacific (Matt,
+  // 2026-12-14; it was Dec 14). No phase may promise it past that moment.
+  it("never promises Christmas delivery after the Dec 17 cutoff", () => {
+    const cutoff = Date.parse("2026-12-18T00:00:00-08:00");
+    for (const phase of HOLIDAY_2026.bar.phases) {
+      for (const m of phase.messages) {
+        for (const line of [text(m.desktop), text(m.mobile ?? [])]) {
+          if (!/christmas/i.test(line)) continue;
+          expect(Date.parse(phase.end), `${m.id}: ${line}`).toBeLessThanOrEqual(cutoff);
+          expect(line, m.id).not.toMatch(/Dec 1[0-6]\b/);
+        }
+      }
     }
   });
 });

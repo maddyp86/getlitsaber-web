@@ -62,12 +62,12 @@ export const HOLIDAY_2026: Campaign = {
             id: "C1",
             desktop: [
               { text: "Order by " },
-              { text: "Dec 14", accent: true },
+              { text: "Dec 17", accent: true },
               { text: " for Christmas delivery. Free US shipping." },
             ],
             mobile: [
               { text: "Order by " },
-              { text: "Dec 14", accent: true },
+              { text: "Dec 17", accent: true },
               { text: " for Christmas" },
             ],
           },
@@ -91,7 +91,7 @@ export const HOLIDAY_2026: Campaign = {
             id: "D1",
             desktop: [
               { text: "Last call: order by " },
-              { text: "Dec 14", accent: true },
+              { text: "Dec 17", accent: true },
               { text: " for Christmas delivery" },
             ],
             mobile: [{ text: "Last call for Christmas delivery" }],
@@ -117,6 +117,20 @@ export const HOLIDAY_2026: Campaign = {
               { text: "Dec 17", accent: true },
               { text: ": " },
               { text: "$10 off", accent: true },
+            ],
+          },
+          {
+            // Christmas delivery cutoff moved to Dec 17 (Matt, 2026-12-14).
+            id: "E2",
+            desktop: [
+              { text: "Order by " },
+              { text: "Dec 17", accent: true },
+              { text: " for Christmas delivery. Free US shipping." },
+            ],
+            mobile: [
+              { text: "Order by " },
+              { text: "Dec 17", accent: true },
+              { text: " for Christmas" },
             ],
           },
         ],
