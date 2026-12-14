@@ -10,8 +10,9 @@ import type { Campaign } from "./types";
 export const HOLIDAY_2026: Campaign = {
   id: "holiday-2026",
   saleName: "Holiday Sale",
-  // Wed Dec 16, 11:59pm Pacific is the last moment of the offer.
-  end: "2026-12-17T00:00:00-08:00",
+  // Thu Dec 17, 11:59pm Pacific is the last moment of the offer (extended a day
+  // from Dec 16 by Matt, 2026-12-12).
+  end: "2026-12-18T00:00:00-08:00",
   href: "/shop/litsaber-og",
   pricing: {
     // Two Pack: 2 x $39.99 = $79.98, less $9.99 = $69.99. Mirrors the Shopify
@@ -37,7 +38,7 @@ export const HOLIDAY_2026: Campaign = {
               { text: "Holiday sale: " },
               { text: "$10 off", accent: true },
               { text: " + free US shipping · ends " },
-              { text: "Dec 16", accent: true },
+              { text: "Dec 17", accent: true },
             ],
             mobile: [
               { text: "Holiday sale: " },
@@ -61,12 +62,12 @@ export const HOLIDAY_2026: Campaign = {
             id: "C1",
             desktop: [
               { text: "Order by " },
-              { text: "Dec 14", accent: true },
+              { text: "Dec 17", accent: true },
               { text: " for Christmas delivery. Free US shipping." },
             ],
             mobile: [
               { text: "Order by " },
-              { text: "Dec 14", accent: true },
+              { text: "Dec 17", accent: true },
               { text: " for Christmas" },
             ],
           },
@@ -90,7 +91,7 @@ export const HOLIDAY_2026: Campaign = {
             id: "D1",
             desktop: [
               { text: "Last call: order by " },
-              { text: "Dec 14", accent: true },
+              { text: "Dec 17", accent: true },
               { text: " for Christmas delivery" },
             ],
             mobile: [{ text: "Last call for Christmas delivery" }],
@@ -100,22 +101,36 @@ export const HOLIDAY_2026: Campaign = {
       {
         id: "E",
         start: "2026-12-15T00:00:00-08:00",
-        end: "2026-12-17T00:00:00-08:00",
+        end: "2026-12-18T00:00:00-08:00",
         messages: [
           {
             id: "E1",
             desktop: [
               { text: "Holiday sale ends " },
-              { text: "Dec 16", accent: true },
+              { text: "Dec 17", accent: true },
               { text: ": " },
               { text: "$10 off", accent: true },
               { text: " + free US shipping" },
             ],
             mobile: [
               { text: "Sale ends " },
-              { text: "Dec 16", accent: true },
+              { text: "Dec 17", accent: true },
               { text: ": " },
               { text: "$10 off", accent: true },
+            ],
+          },
+          {
+            // Christmas delivery cutoff moved to Dec 17 (Matt, 2026-12-14).
+            id: "E2",
+            desktop: [
+              { text: "Order by " },
+              { text: "Dec 17", accent: true },
+              { text: " for Christmas delivery. Free US shipping." },
+            ],
+            mobile: [
+              { text: "Order by " },
+              { text: "Dec 17", accent: true },
+              { text: " for Christmas" },
             ],
           },
         ],
@@ -124,12 +139,12 @@ export const HOLIDAY_2026: Campaign = {
   },
   copy: {
     freeShippingLabel: "Free US shipping on every order",
-    endsLabel: "Ends Dec 16",
+    endsLabel: "Ends Dec 17",
     offerLine: "$10 off a single or a 2-pack, plus free US shipping",
     shippingLine: "Free US shipping · Ships within 2 business days",
     offerContents: { 1: "One Litsaber OG", 2: "Two Litsabers" },
     pdpDescription:
-      "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. Holiday Sale through Dec 16: Two Pack $69.99, free US shipping on every order.",
+      "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. Holiday Sale through Dec 17: Two Pack $69.99, free US shipping on every order.",
   },
   gallery: [
     {
@@ -156,7 +171,7 @@ export const HOLIDAY_HERO = {
     { text: "$10 off", style: "strong" },
     { text: " a single or a 2-pack, plus " },
     { text: "free US shipping", style: "strong" },
-    { text: " on every order. Ends Dec 16." },
+    { text: " on every order. Ends Dec 17." },
   ] as ReadonlyArray<{ text: string; style?: "sale" | "strong" }>,
   cta: { label: "SHOP NOW", href: "/shop/litsaber-og" },
   desktopImage: mediaUrl("home/holiday-hero-desktop-wide.jpg"),

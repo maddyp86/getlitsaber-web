@@ -62,7 +62,7 @@ export interface Campaign {
   bar: { phases: BarPhase[] };
   copy: {
     freeShippingLabel: string;
-    /** Shown beside the sale name on the PDP, e.g. "Ends Dec 16". */
+    /** Shown beside the sale name on the PDP, e.g. "Ends Dec 17". */
     endsLabel: string;
     /** Second line of the PDP sale banner: what the offer is. */
     offerLine: string;

@@ -240,7 +240,7 @@ active, the exceptions below apply and nothing else changes.
 
 - **Switch:** Vercel Edge Config booleans `holidayMode` (production) and
   `holidayModePreview` (previews). Local dev: run with `HOLIDAY_MODE_FORCE=on`.
-  It also ends itself after Dec 16, 2026, 11:59pm Pacific, and fails closed.
+  It also ends itself after Dec 17, 2026, 11:59pm Pacific, and fails closed.
 - **One config file:** `lib/campaign/holiday2026.ts` (dates, bar messages, hero
   copy, offer). Copy changes go there, not in components.
 - **Pricing exception:** two or more units take $9.99 off once (Two Pack
