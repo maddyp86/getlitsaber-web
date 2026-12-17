@@ -35,12 +35,12 @@ describe("mergeGallery", () => {
 });
 
 describe("holiday gallery order", () => {
-  it("is sale image, hand-held photo, key features, then the light show in slot 6", () => {
+  it("is hand-held photo, key features, then the light show in slot 5, with no sale image", () => {
     const merged = mergeGallery(GALLERY_IMAGES, HOLIDAY_2026.gallery);
-    expect(merged[0].src).toMatch(/litsaber-holiday-deal\.jpg$/);
-    expect(merged[1].src).toMatch(/litsaber-multi-handheld\.jpg$/);
-    expect(merged[2].src).toMatch(/litsaber-key-features\.jpg$/);
-    expect(merged[5].src).toMatch(/lightshow-pdp\.mp4$/);
-    expect(merged[5].type).toBe("video");
+    expect(merged[0].src).toMatch(/litsaber-multi-handheld\.jpg$/);
+    expect(merged[1].src).toMatch(/litsaber-key-features\.jpg$/);
+    expect(merged[4].src).toMatch(/lightshow-pdp\.mp4$/);
+    expect(merged[4].type).toBe("video");
+    expect(merged.some((img) => /holiday-deal/.test(img.src))).toBe(false);
   });
 });

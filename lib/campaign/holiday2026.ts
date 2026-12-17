@@ -146,16 +146,13 @@ export const HOLIDAY_2026: Campaign = {
     pdpDescription:
       "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. Holiday Sale through Dec 17: Two Pack $69.99, free US shipping on every order.",
   },
+  // The Holiday Sale image was taken out of slot 1 on 2026-12-17 (Matt), so
+  // the hand-held photo leads again and Key Features follows it.
   gallery: [
-    {
-      src: mediaUrl("product/litsaber-holiday-deal.jpg"),
-      alt: "Holiday Sale: $10 off plus free US shipping. Litsaber gift box with a red bow between two Litsabers glowing red and green.",
-      slot: 1,
-    },
     {
       src: mediaUrl("product/litsaber-key-features.jpg"),
       alt: "Litsaber key features: 510 thread, USB-C charging, dual activation, 41 addressable LEDs and an 800 mAh battery.",
-      slot: 3,
+      slot: 2,
     },
   ],
 };
