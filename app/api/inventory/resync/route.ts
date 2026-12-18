@@ -6,27 +6,37 @@
 // (vercel.json; daily is the most Hobby allows, Pro can tighten it); Vercel
 // sends `Authorization: Bearer $CRON_SECRET`. Hit it by hand after a stock
 // edit: curl -H "Authorization: Bearer $CRON_SECRET" <site>/api/inventory/resync
+//
+// Every call is logged, success included: a quiet "unchanged" run used to
+// leave no trace, so a run that never arrived looked the same as one that did.
 
 import { resyncTwoPack } from "@/lib/inventory/packSync";
 
 export const dynamic = "force-dynamic";
 
+const TAG = "[inventory/resync]";
+
 export async function GET(req: Request): Promise<Response> {
+  const host = req.headers.get("host") ?? "unknown host";
+  const via = req.headers.get("user-agent")?.startsWith("vercel-cron") ? "cron" : "manual";
+
   const secret = process.env.CRON_SECRET;
   if (!secret) {
-    console.error("[inventory/resync] CRON_SECRET is not set");
+    console.error(TAG, "CRON_SECRET is not set");
     return new Response("Server misconfiguration", { status: 500 });
   }
   if (req.headers.get("authorization") !== `Bearer ${secret}`) {
+    console.warn(TAG, `unauthorized (${via}, ${host})`);
     return new Response("Unauthorized", { status: 401 });
   }
 
   try {
     const result = await resyncTwoPack();
-    if (result.status === "skipped") console.warn("[inventory/resync] skipped:", result.reason);
+    const log = result.status === "skipped" ? console.warn : console.info;
+    log(TAG, `${result.status} (${via}, ${host})`, JSON.stringify(result));
     return Response.json(result);
   } catch (err) {
-    console.error("[inventory/resync] failed:", err);
+    console.error(TAG, `failed (${via}, ${host}):`, err instanceof Error ? err.message : err);
     return Response.json({ status: "failed" }, { status: 500 });
   }
 }
