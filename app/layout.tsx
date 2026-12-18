@@ -11,6 +11,7 @@ import { headers } from "next/headers";
 import { HYDRATION_ERROR_HEAD_SCRIPT } from "@/lib/analytics/hydration";
 import { REVIEWS_ENABLED } from "@/lib/reviews";
 import { getActiveCampaign } from "@/lib/campaign/getActiveCampaign";
+import { REGULAR_BAR, REGULAR_BAR_HREF } from "@/lib/siteBar";
 import { activeBarPhase } from "@/lib/campaign/runtime";
 import CampaignProvider from "@/lib/campaign/CampaignProvider";
 
@@ -58,7 +59,9 @@ export default async function RootLayout({
   // Holiday (or regular) site: one decision per request, shared with every
   // client component through CampaignProvider. Null renders the regular site.
   const campaign = suppressChrome ? null : await getActiveCampaign();
-  const barPhase = campaign ? activeBarPhase(campaign) : null;
+  // A campaign shows its own bar; the regular site shows free shipping on $50+.
+  const barPhase = suppressChrome ? null : campaign ? activeBarPhase(campaign) : REGULAR_BAR;
+  const barTone = campaign ? "campaign" : "regular";
   return (
     <html
       lang="en"
@@ -95,7 +98,8 @@ export default async function RootLayout({
             <SiteChrome
               suppressChrome={suppressChrome}
               barPhase={barPhase}
-              barHref={campaign?.href}
+              barHref={campaign?.href ?? REGULAR_BAR_HREF}
+              barTone={barTone}
             >
               {children}
             </SiteChrome>

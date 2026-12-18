@@ -138,7 +138,6 @@ export default function ProductDisplay({ offers, surface }: ProductDisplayProps)
             <p className="font-body text-[18px] text-text-secondary">
               {PRODUCT_SUBTITLE}
             </p>
-            {/* Shipping is shown on each offer card below, so it is not repeated here. */}
             {campaign && (
               /* Sale banner: states the offer and the end date before the
                  price. Plain text in a box: not a link, no hover. */

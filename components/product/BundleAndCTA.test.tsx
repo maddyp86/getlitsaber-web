@@ -53,7 +53,7 @@ afterEach(() => {
 });
 
 describe("offer rendering", () => {
-  it("renders the Single at $39.99, then MSRP with $49.99 struck, plus $6.99 shipping", () => {
+  it("renders the Single at $39.99, then MSRP with $49.99 struck, and no shipping", () => {
     render(<Harness />);
     const single = within(screen.getByTestId("offer-single"));
     const price = single.getByTestId("price");
@@ -63,17 +63,18 @@ describe("offer rendering", () => {
     expect(msrp.textContent).toBe("MSRP $49.99");
     expect(msrp.querySelector("s")?.textContent).toBe("$49.99");
     expect(price.compareDocumentPosition(msrp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(single.getByText("+ $6.99 shipping")).toBeTruthy();
+    // Shipping lives in the sitewide bar and the cart, not on the rows.
+    expect(single.queryByText(/shipping/i)).toBeNull();
   });
 
-  it("renders the 2-Pack as Most popular at $69.99 against MSRP $99.98, shipping free", () => {
+  it("renders the 2-Pack as Most popular at $69.99 against MSRP $99.98", () => {
     render(<Harness />);
     const pack = within(screen.getByTestId("offer-two_pack"));
     expect(pack.getByText("2-Pack")).toBeTruthy();
     expect(pack.getByText("Most popular")).toBeTruthy();
     expect(pack.getByTestId("price").textContent).toBe("$69.99");
     expect(pack.getByTestId("msrp").textContent).toBe("MSRP $99.98");
-    expect(pack.getByText("Free shipping")).toBeTruthy();
+    expect(pack.queryByText(/shipping/i)).toBeNull();
   });
 
   it("shows exactly two offers, no stepper, and no save, percent-off or sale wording", () => {
@@ -120,12 +121,11 @@ describe("offer selection", () => {
   });
 });
 
-describe("estimated total", () => {
-  it("shows product plus shipping before tax for the selected offer", () => {
+describe("no estimated total", () => {
+  it("shows no total or shipping under the offers: the cart does that", () => {
     render(<Harness />);
-    expect(screen.getByTestId("estimated-total").textContent).toBe("Est. total, Single: $46.98 before tax");
-    fireEvent.click(screen.getAllByRole("radio")[1]);
-    expect(screen.getByTestId("estimated-total").textContent).toBe("Est. total, 2-Pack: $69.99 before tax");
+    expect(screen.queryByTestId("estimated-total")).toBeNull();
+    expect(screen.queryByText(/est\. total/i)).toBeNull();
   });
 });
 
@@ -176,12 +176,10 @@ describe("offer rendering during a campaign", () => {
     expect(pack.getByTestId("msrp").textContent).toBe("MSRP $99.98");
   });
 
-  it("puts the selected offer's price on the Add to Cart button and totals it with no shipping", () => {
+  it("puts the selected offer's price on the Add to Cart button", () => {
     render(<CampaignHarness />);
     expect(screen.getByRole("button", { name: "ADD TO CART · $39.99" })).toBeTruthy();
-    expect(screen.getByTestId("estimated-total").textContent).toContain("$39.99");
     fireEvent.click(within(screen.getByTestId("offer-two_pack")).getByRole("radio"));
     expect(screen.getByRole("button", { name: "ADD TO CART · $69.99" })).toBeTruthy();
-    expect(screen.getByTestId("estimated-total").textContent).toContain("$69.99");
   });
 });

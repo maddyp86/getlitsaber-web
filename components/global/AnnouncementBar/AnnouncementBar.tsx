@@ -16,15 +16,22 @@ interface AnnouncementBarProps {
   phaseId: string;
   messages: BarMessage[];
   href: string;
+  /** campaign: the campaign's colours. regular: the free-shipping bar. */
+  tone?: "campaign" | "regular";
 }
 
+const TONE_CLASSES = {
+  campaign: "bg-holiday-bar text-holiday-bar-ink",
+  regular: "bg-cta text-text-primary",
+} as const;
+
 /**
- * Sitewide campaign bar, fixed above the navbar. Copy and schedule come from
- * the campaign config (lib/campaign); the server picks the phase and this only
- * rotates its messages. The bar's height is reserved by `--announce-h`
+ * Sitewide bar, fixed above the navbar. During a campaign its copy and
+ * schedule come from the campaign config (lib/campaign); otherwise it is the
+ * regular free-shipping line (lib/siteBar.ts). This only rotates messages. The bar's height is reserved by `--announce-h`
  * (app/globals.css), set whenever the bar is rendered, so nothing shifts.
  */
-export default function AnnouncementBar({ phaseId, messages, href }: AnnouncementBarProps) {
+export default function AnnouncementBar({ phaseId, messages, href, tone = "campaign" }: AnnouncementBarProps) {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -48,7 +55,7 @@ export default function AnnouncementBar({ phaseId, messages, href }: Announcemen
       onClick={() =>
         track(EVENTS.announcement_bar_click, { phase: phaseId, message_id: current.id })
       }
-      className="fixed top-0 inset-x-0 z-navbar h-[var(--announce-h)] bg-holiday-bar font-label font-bold uppercase text-holiday-bar-ink text-[12px] sm:text-[15px] tracking-[0.12em] overflow-hidden"
+      className={`fixed top-0 inset-x-0 z-navbar h-[var(--announce-h)] ${TONE_CLASSES[tone]} font-label font-bold uppercase text-[12px] sm:text-[15px] tracking-[0.12em] overflow-hidden`}
     >
       {messages.map((m, i) => (
         <span

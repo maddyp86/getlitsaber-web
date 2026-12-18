@@ -2,11 +2,10 @@
 
 import { Fragment, useState } from "react";
 import Link from "next/link";
-import { OFFER_COPY, TRUST_LINE, FREE_SHIPPING_LABEL, ESTIMATED_TOTAL_LABEL, ESTIMATED_TOTAL_NOTE } from "./productdisplay.content";
+import { OFFER_COPY, TRUST_LINE } from "./productdisplay.content";
 import { formatPrice, formatAmountShort } from "@/lib/cart/pricing";
 import { quoteOffer } from "@/lib/cart/offers";
 import type { PackId, PackOffer } from "@/lib/cart/catalog";
-import { formatDisplayShipping } from "@/lib/shipping";
 import { useCartActions } from "@/lib/cart/store";
 import { useAddToCart, ADD_FAILED_MESSAGE } from "@/lib/cart/useAddToCart";
 import { useToastActions } from "@/lib/toast/store";
@@ -59,9 +58,6 @@ export default function BundleAndCTA({
   const { addToast } = useToastActions();
   const [buyNowLoading, setBuyNowLoading] = useState(false);
   const campaign = useCampaign();
-  const freeShippingLabel = campaign?.pricing.freeShippingAll
-    ? campaign.copy.freeShippingLabel
-    : FREE_SHIPPING_LABEL;
   // During a campaign the shipping promise is one line under Add to Cart, so
   // the trust line keeps only its linked item (the warranty).
   const trustLine = campaign ? TRUST_LINE.filter((item) => item.href) : TRUST_LINE;
@@ -130,7 +126,6 @@ export default function BundleAndCTA({
   }
 
   const selectedQuote = quoteOffer(selectedOffer);
-  const estimatedTotal = selectedQuote.price + selectedQuote.shipping;
 
   return (
     <div className="flex flex-col gap-4">
@@ -181,19 +176,12 @@ export default function BundleAndCTA({
                           </span>
                         )}
                       </div>
-                      {subline ? (
+                      {/* No shipping on the rows (owner call 2026-12-17): the
+                          sitewide bar states free shipping on $50+, and the
+                          cart shows the charge. */}
+                      {subline && (
                         <span data-testid="offer-contents" className="font-body text-[13px] text-text-secondary">
                           {subline}
-                        </span>
-                      ) : (
-                        <span
-                          className={`font-label text-[12px] ${
-                            quote.shipping === 0 ? "text-accent-cyan" : "text-text-muted"
-                          }`}
-                        >
-                          {quote.shipping === 0
-                            ? freeShippingLabel
-                            : `+ ${formatDisplayShipping(quote.shipping)} shipping`}
                         </span>
                       )}
                     </div>
@@ -211,18 +199,6 @@ export default function BundleAndCTA({
             })}
           </div>
 
-          {/* Names the selected offer: the line sits under the last card, so
-              without the name it read as the Two Pack's total even while the
-              Single was selected. */}
-          <p
-            data-testid="estimated-total"
-            aria-live="polite"
-            className="font-label text-[13px] text-text-secondary text-right border-t border-border-pill pt-3"
-          >
-            {ESTIMATED_TOTAL_LABEL}, {OFFER_COPY[selectedOffer.id].title}:{" "}
-            <span className="font-bold text-text-primary">{formatPrice(estimatedTotal)}</span>{" "}
-            {ESTIMATED_TOTAL_NOTE}
-          </p>
         </>
       )}
 
