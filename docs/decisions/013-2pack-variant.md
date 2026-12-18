@@ -60,7 +60,10 @@ which runs $16 to $18.)
   takes two Singles per 2-Pack sold and resets the 2-Pack to floor(Singles / 2);
   refunds with restock reverse it; a daily cron resyncs
   (`lib/inventory/packSync.ts`, Admin API, idempotency keys). Needs
-  `SHOPIFY_ADMIN_API_TOKEN` and `CRON_SECRET`; without them the sync is a no-op.
+  Admin API credentials (`SHOPIFY_ADMIN_CLIENT_ID` + `SHOPIFY_ADMIN_CLIENT_SECRET`
+  of the Dev Dashboard app litsaber-checkout-functions, via the client
+  credentials grant; or a static `SHOPIFY_ADMIN_API_TOKEN`) and `CRON_SECRET`;
+  without them the sync is a no-op.
 - **Analytics carry the SKU.** `offer_selected` is `two_pack` only for one
   2-Pack line; two Singles are now `custom_qty` (they were `two_pack` before
   today). `item_count` counts physical units.
