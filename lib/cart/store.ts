@@ -250,7 +250,7 @@ function buildCartAttributes(): AttributeInput[] {
 
   // Shipping stamp. Underscore-prefixed so it is suppressed from the checkout
   // UI while visible to the Function and the Order API. The delivery Function
-  // charges a single unit $5.99 only when this reads "surcharge" (anything else
+  // charges a single unit the Standard rate only when this reads "surcharge" (anything else
   // ships free), so every cart carries it now that the A/B has ended.
   attributes.push({ key: "_shipping_variant", value: shippingAttributeValue() });
 
@@ -547,7 +547,7 @@ export const useCartStore = create<CartStore>()(
           // stamp), which the delivery Function ships free. Re-stamp them so
           // checkout matches the shipping the UI now shows for every cart.
           // The stamp itself must stay: the shipping-surcharge-gate Function
-          // only charges the $5.99 single-unit rate when it reads "surcharge".
+          // only charges the single-unit Standard rate when it reads "surcharge".
           const needsShippingRestamp =
             cart.attributes?.find((a) => a.key === "_shipping_variant")?.value !==
             shippingAttributeValue();

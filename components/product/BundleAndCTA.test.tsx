@@ -48,7 +48,7 @@ afterEach(() => {
 });
 
 describe("offer rendering", () => {
-  it("renders the single at $39.99 followed by the struck $49.99 MSRP, plus $5.99 shipping", () => {
+  it("renders the single at $39.99 followed by the struck $49.99 MSRP, plus $6.99 shipping", () => {
     render(<Harness basePrice={39.99} />);
     const single = within(screen.getByTestId("offer-single"));
     const price = single.getByTestId("price");
@@ -59,7 +59,7 @@ describe("offer rendering", () => {
     expect(msrp.tagName).toBe("S");
     // Sell price comes first, the struck anchor after it.
     expect(price.compareDocumentPosition(msrp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(single.getByText("+ $5.99 shipping")).toBeTruthy();
+    expect(single.getByText("+ $6.99 shipping")).toBeTruthy();
   });
 
   it("renders the 2-pack as Most popular at $79.98 with the struck $99.98 MSRP and free shipping", () => {
@@ -108,7 +108,7 @@ describe("offer selection", () => {
 describe("estimated total", () => {
   it("shows product plus shipping before tax for the selected offer", () => {
     render(<Harness basePrice={39.99} />);
-    expect(screen.getByTestId("estimated-total").textContent).toBe("Est. total, Single: $45.98 before tax");
+    expect(screen.getByTestId("estimated-total").textContent).toBe("Est. total, Single: $46.98 before tax");
     fireEvent.click(screen.getAllByRole("radio")[1]);
     expect(screen.getByTestId("estimated-total").textContent).toBe("Est. total, Two Pack: $79.98 before tax");
   });

@@ -1,9 +1,9 @@
 // Shipping policy (locked 2026-10-05, ends the single-unit surcharge A/B):
-// a single Litsaber ships for $5.99; two or more ship free.
+// a single Litsaber ships for $6.99 (raised from $5.99 on 2026-12-17); two or more ship free.
 //
 // Shopify's delivery customization Function (`shipping-surcharge-gate`) is the
 // source of truth for the actual charge. It reads the `_shipping_variant` cart
-// attribute: "surcharge" means a single unit pays $5.99, and anything else
+// attribute: "surcharge" means a single unit pays the Standard rate, and anything else
 // ships free. So every cart is stamped with SHIPPING_ATTRIBUTE_VALUE, and this
 // file mirrors the Function so the UI never contradicts checkout. It must never
 // drive a charge.
@@ -15,7 +15,7 @@
 import { currentCampaign } from "@/lib/campaign/runtime";
 import type { Campaign } from "@/lib/campaign/types";
 
-export const SINGLE_UNIT_SHIPPING = 5.99;
+export const SINGLE_UNIT_SHIPPING = 6.99;
 
 /** Value stamped on `_shipping_variant` so the Function charges singles. */
 export const SHIPPING_ATTRIBUTE_VALUE = "surcharge";
@@ -30,7 +30,7 @@ export function shippingAttributeValue(campaign: Campaign | null = currentCampai
 // Returns the shipping cost to display, or null when units are unknown so the
 // caller can show "Calculated at checkout" rather than guessing.
 //   units >= 2 → 0 (free)
-//   single     → 5.99
+//   single     → 6.99
 export function getDisplayShipping(
   units: number | undefined,
   campaign: Campaign | null = currentCampaign()

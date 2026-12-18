@@ -58,7 +58,7 @@ type FunnelEvents = {
     offer_selected: OfferId;
     item_count: number;
     cart_value: number;
-    /** Estimated shipping for these units: 5.99 for one, 0 for two or more. */
+    /** Estimated shipping for these units: 6.99 for one, 0 for two or more. */
     shipping_amount: number;
     has_promo_code: boolean;
   };

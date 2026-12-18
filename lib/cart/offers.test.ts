@@ -12,8 +12,8 @@ describe("offerForQty", () => {
 });
 
 describe("quoteOffer", () => {
-  it("quotes the single at $39.99 against $49.99 MSRP, plus $5.99 shipping", () => {
-    expect(quoteOffer(1)).toEqual({ id: "single", qty: 1, price: 39.99, msrp: 49.99, anchorLabel: "MSRP", shipping: 5.99, discounted: false });
+  it("quotes the single at $39.99 against $49.99 MSRP, plus $6.99 shipping", () => {
+    expect(quoteOffer(1)).toEqual({ id: "single", qty: 1, price: 39.99, msrp: 49.99, anchorLabel: "MSRP", shipping: 6.99, discounted: false });
   });
 
   it("quotes the 2-pack at $79.98 against $99.98 MSRP, shipping free", () => {
