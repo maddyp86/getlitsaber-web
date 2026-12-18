@@ -1,59 +1,75 @@
-// The two merchandised PDP offers plus the plain quantity path, as data the
-// offer UI renders and the analytics layer names. Pure: no React, no browser
-// globals, so the orders webhook can derive the same offer id server-side.
+// The PDP offers (Single, 2-Pack) as the UI renders them and the analytics
+// layer names them. Pure: no React, no browser globals, so the orders webhook
+// can derive the same offer name server-side.
 
-import { getLinePrice, getAnchorLinePrice, getAnchorLabel, getCampaignDiscount, clampQty, BASE_UNIT_PRICE } from "./pricing";
 import { currentCampaign } from "@/lib/campaign/runtime";
 import type { Campaign } from "@/lib/campaign/types";
 import { getDisplayShipping } from "@/lib/shipping";
+import { PACKS, SINGLE_SKU, TWO_PACK_SKU, unitsForSku, type PackId, type PackOffer } from "./catalog";
 
-/** Analytics name for what the shopper picked. Derived from quantity alone. */
-export type OfferId = "single" | "two_pack" | "custom_qty";
+/**
+ * Analytics name for what was bought or handed to checkout.
+ *   single      exactly one Single
+ *   two_pack    exactly one 2-Pack (LTS-OG-SLV-2)
+ *   custom_qty  anything else (two Singles, 2 x 2-Pack, mixes). Until
+ *               2026-12-17 "two_pack" meant two Singles; that order is now
+ *               custom_qty.
+ */
+export type OfferId = PackId | "custom_qty";
 
-/** 1 unit is the single, 2 is the two-pack, anything else came from the stepper. */
-export function offerForQty(qty: number): OfferId {
-  if (qty === 1) return "single";
-  if (qty === 2) return "two_pack";
+export interface OfferLine {
+  sku: string;
+  quantity: number;
+}
+
+export function offerForLines(lines: ReadonlyArray<OfferLine>): OfferId {
+  const live = lines.filter((l) => l.quantity > 0);
+  if (live.length !== 1) return "custom_qty";
+  const [{ sku, quantity }] = live;
+  if (sku === SINGLE_SKU && quantity === 1) return "single";
+  if (sku === TWO_PACK_SKU && quantity === 1) return "two_pack";
   return "custom_qty";
 }
 
-export interface OfferQuote {
-  id: OfferId;
-  qty: number;
-  /** What the shopper pays for the units, before shipping. */
-  price: number;
-  /**
-   * The struck-through anchor. MSRP x qty, except on an offer a campaign
-   * discounts, where it is the regular price.
-   */
-  msrp: number;
-  /** What the anchor is, for screen readers. */
-  anchorLabel: "MSRP" | "was";
-  /** 0 means free. */
-  shipping: number;
-  /** A campaign is taking money off this offer's price. */
-  discounted: boolean;
+/** Physical Litsabers across the lines. A 2-Pack counts two. */
+export function unitsForLines(lines: ReadonlyArray<OfferLine>): number {
+  return lines.reduce((acc, l) => acc + l.quantity * unitsForSku(l.sku), 0);
 }
 
-export function quoteOffer(
-  qty: number,
-  base: number = BASE_UNIT_PRICE,
-  campaign: Campaign | null = currentCampaign()
-): OfferQuote {
-  const q = clampQty(qty);
+/** Distinct SKUs across the lines, in order. */
+export function skusForLines(lines: ReadonlyArray<OfferLine>): string[] {
+  return Array.from(new Set(lines.filter((l) => l.quantity > 0).map((l) => l.sku)));
+}
+
+export interface OfferQuote {
+  id: PackId;
+  /** What the shopper pays for one of the pack, before shipping. */
+  price: number;
+  /** MSRP for the pack, the struck-through anchor. */
+  msrp: number;
+  /** Shipping for an order of just this pack. 0 means free. */
+  shipping: number;
+}
+
+export function quoteOffer(offer: PackOffer, campaign: Campaign | null = currentCampaign()): OfferQuote {
   return {
-    id: offerForQty(q),
-    qty: q,
-    price: getLinePrice(q, base, campaign),
-    msrp: getAnchorLinePrice(q, campaign),
-    anchorLabel: getAnchorLabel(q, campaign),
-    // q is always >= 1 here, so this is never null.
-    shipping: getDisplayShipping(q, campaign) ?? 0,
-    discounted: getCampaignDiscount(q, campaign) > 0,
+    id: offer.id,
+    price: offer.price,
+    msrp: offer.msrp,
+    // price is always > 0, so this is never null.
+    shipping: getDisplayShipping(offer.price, campaign) ?? 0,
   };
 }
 
 /** Show the MSRP anchor only when it is actually higher than the price. */
 export function showsMsrpAnchor(quote: OfferQuote): boolean {
   return quote.msrp > quote.price;
+}
+
+/** Offers for local dev and tests: catalog prices, no Shopify ids. */
+export function fallbackOffers(): PackOffer[] {
+  return [
+    { id: "single", title: PACKS.single.title, variantId: "", sku: SINGLE_SKU, lineQty: 1, units: 1, price: PACKS.single.price, msrp: PACKS.single.msrp, available: true },
+    { id: "two_pack", title: PACKS.two_pack.title, variantId: "", sku: TWO_PACK_SKU, lineQty: 1, units: 2, price: PACKS.two_pack.price, msrp: PACKS.two_pack.msrp, available: true },
+  ];
 }

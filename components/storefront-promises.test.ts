@@ -9,7 +9,19 @@ import { findRetiredClaims, RETIRED_CLAIMS } from "@/lib/copy/retiredClaims";
 const ROOT = join(__dirname, "..");
 
 // Wholesale, affiliate and API code are not D2C storefront copy.
-const EXCLUDED = [/^components\/wholesale\//, /^app\/wholesale\//, /^components\/affiliates\//, /^app\/affiliates\//, /^app\/api\//];
+// The Holiday Sale 2026 campaign files are an archive: the campaign switched
+// itself off at Dec 17, 11:59pm Pacific and fails closed (ADR-012), so its copy
+// can no longer render. Delete them, and this exclusion, when the campaign
+// layer gets its next campaign.
+const EXCLUDED = [
+  /^components\/wholesale\//,
+  /^app\/wholesale\//,
+  /^components\/affiliates\//,
+  /^app\/affiliates\//,
+  /^app\/api\//,
+  /^lib\/campaign\/holiday2026\.ts$/,
+  /^components\/home\/HolidayHero\//,
+];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(join(ROOT, dir)).flatMap((name) => {
@@ -48,6 +60,11 @@ describe("retired storefront promises", () => {
       "free shipping on all US orders": "Free USPS shipping on all US orders.",
       "12 colors": "12 color options including white",
       "$45.99": "$45.99",
+      "$5.99 shipping": "+ $5.99 shipping",
+      "free shipping on 2+": "FREE US SHIPPING ON 2+",
+      "Save $10": "Save $10",
+      "$10 off": "$10 off a single or a 2-pack",
+      "Holiday Sale": "Holiday Sale: $10 off",
       "$44.99": "$44.99",
       "$89.99": "$89.99",
       "24-hour dispatch": "Ships in 24hrs",

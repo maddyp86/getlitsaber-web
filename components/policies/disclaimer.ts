@@ -73,14 +73,14 @@ export const S04_PARA1: Para = [
 export const S05_PARA1: Para = [
   {
     t: "txt",
-    v: "Litsaber sells for $39.99 a unit. Where you see a higher struck-through price next to it, that figure is the manufacturer's suggested retail price (MSRP) of $49.99. It is a reference price, not a price we previously charged for any particular period, and the difference is not a sale, a discount or a limited-time offer.",
+    v: "Litsaber sells for $39.99 a unit, or $69.99 for the 2-Pack. Both are regular prices. Where you see a higher struck-through price labeled MSRP next to them, that figure is the manufacturer's suggested retail price: $49.99 for one, $99.98 for two. It is a reference price, not a price we previously charged for any particular period, and the difference is not a sale, a discount or a limited-time offer.",
   },
 ];
 
 export const S05_PARA2: Para = [
   {
     t: "txt",
-    v: "Shipping is charged on single-unit orders and is free on orders of two or more units, as stated at checkout and in our ",
+    v: "Shipping is charged on orders under $50 and is free on orders of $50 or more, which includes the 2-Pack and any two units, as stated at checkout and in our ",
   },
   { t: "link", v: "Shipping & Returns policy", href: "/policies/shipping-returns" },
   {

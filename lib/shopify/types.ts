@@ -9,6 +9,7 @@ export interface ShopifyVariant {
   sku: string;
   availableForSale: boolean;
   price: ShopifyMoneyV2;
+  compareAtPrice: ShopifyMoneyV2 | null;
 }
 
 export interface ShopifyVariantEdge {
@@ -54,6 +55,8 @@ export interface ShopifyCartLineNode {
   merchandise: {
     __typename: "ProductVariant";
     id: string;
+    /** May be null on a variant with no SKU set. */
+    sku: string | null;
   };
   cost: {
     totalAmount: ShopifyMoneyV2;

@@ -16,8 +16,7 @@ import HomepageEngagementTracker from "@/components/home/HomepageEngagementTrack
 import WhatCustomersSay from "@/components/home/WhatCustomersSay/WhatCustomersSay";
 import WholesaleCTABanner from "@/components/home/WholesaleCTABanner/WholesaleCTABanner";
 import EmailSignupBanner from "@/components/global/EmailSignupBanner/EmailSignupBanner";
-import { getProductByHandle } from "@/lib/shopify/queries";
-import { BASE_UNIT_PRICE } from "@/lib/cart/pricing";
+import { getLitsaberOffers } from "@/lib/shopify/queries";
 import LazyMount from "@/components/primitives/LazyMount";
 import HolidayHero from "@/components/home/HolidayHero/HolidayHero";
 import { getActiveCampaign } from "@/lib/campaign/getActiveCampaign";
@@ -26,29 +25,12 @@ export const metadata: Metadata = {
   title: "Litsaber — The Interactive 510 Battery",
 };
 
-const SILVER_SKU = "LTS-OG-SLV";
-const shopifyConfigured = Boolean(process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN);
-
 export default async function HomePage() {
   // Holiday hero or the regular hero: one switch (lib/campaign). The regular
   // <Hero /> is untouched and comes back the moment the campaign is off.
-  const [campaign, product] = await Promise.all([
-    getActiveCampaign(),
-    getProductByHandle("litsaber-og"),
-  ]);
-  const silverVariant = product?.variants.edges
-    .map((e) => e.node)
-    .find((v) => v.sku === SILVER_SKU) ?? null;
-
-  // If Shopify is not configured (local dev without env vars), default to
-  // showing the buy buttons rather than "Currently unavailable".
-  // Same rule as the PDP: in stock only when Shopify says it can be sold.
-  // (This used to check only that the variant existed, so a sold-out Silver
-  // still showed Add to Cart on the homepage.)
-  const available = shopifyConfigured ? silverVariant?.availableForSale === true : true;
-  const basePrice = silverVariant?.price?.amount
-    ? parseFloat(silverVariant.price.amount)
-    : BASE_UNIT_PRICE;
+  const [campaign, { offers }] = await Promise.all([getActiveCampaign(), getLitsaberOffers()]);
+  // Buy UI shows when Shopify says a pack can be sold (always in local dev).
+  const single = offers.find((o) => o.id === "single") ?? offers[0];
 
   return (
     <>
@@ -83,12 +65,7 @@ export default async function HomePage() {
           <LazyMount minHeight="1200px">
             <WhatWereShipping>
               <EditionsSection />
-              <ProductDisplay
-                variantId={silverVariant?.id ?? ""}
-                available={available}
-                surface="homepage_buy"
-                basePrice={basePrice}
-              />
+              <ProductDisplay offers={offers} surface="homepage_buy" />
             </WhatWereShipping>
           </LazyMount>
           <LazyMount minHeight="800px">
@@ -103,14 +80,8 @@ export default async function HomePage() {
       {/* Mobile homepage buy bar: slides up once the hero's Get Yours scrolls
           away and hides again at the buy section. Replaced an inline strip under
           the stat bar that read as a bolted-on card in the hero band. */}
-      {available && (
-        <StickyBuyBar
-          variantId={silverVariant?.id ?? ""}
-          basePrice={basePrice}
-          qty={1}
-          source="home_strip"
-          detailsHref="/shop/litsaber-og"
-        />
+      {single.available && (
+        <StickyBuyBar offer={single} source="home_strip" detailsHref="/shop/litsaber-og" />
       )}
     </>
   );

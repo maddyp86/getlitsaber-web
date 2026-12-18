@@ -23,15 +23,10 @@ export interface BarPhase {
   messages: BarMessage[];
 }
 
+// Campaigns no longer carry a quantity discount (ADR-013): the 2-Pack is a
+// variant with its own price, so a campaign that changes prices does it on the
+// Shopify variants. The Holiday 2026 "$9.99 off 2+" rule ended 2026-12-17.
 export interface CampaignPricing {
-  /** Dollars taken off once per order when the cart holds two or more units. */
-  multiUnitDiscount: number;
-  /**
-   * The saving a multi-unit order is SHOWN as having: its struck price is the
-   * sale price plus this. May differ from multiUnitDiscount by a cent so the
-   * anchor is a round number (Holiday 2026: $79.99, not 2 x $39.99 = $79.98).
-   */
-  multiUnitSaving: number;
   /** Every order ships free, including a single unit. */
   freeShippingAll: boolean;
   /**

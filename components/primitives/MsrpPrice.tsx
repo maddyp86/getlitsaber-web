@@ -4,24 +4,19 @@ interface MsrpPriceProps {
   price: number;
   msrp: number;
   className?: string;
-  /** Classes for the struck-through MSRP. */
+  /** Classes for the MSRP label and struck amount. */
   msrpClassName?: string;
   /** Classes for the sell price. */
   priceClassName?: string;
-  /**
-   * What the struck price is, for screen readers. "MSRP" by default; "was"
-   * when a campaign discounts the line and the anchor is the regular price.
-   */
-  anchorLabel?: "MSRP" | "was";
 }
 
 /**
- * Sell price first, then the anchor struck through after it. The anchor has no
- * visible label and is hidden entirely when it is not higher than the price.
- * Strikethrough is not announced by screen readers, so the anchor's meaning is
- * a visually hidden label inside the same element. The amount itself is in the
- * markup once: it used to be written twice (a hidden copy plus the struck one),
- * which read as a duplicated price to search engines and text extractors.
+ * Sell price first, then the MSRP anchor after it: a visible "MSRP" label and
+ * the amount struck through (owner call 2026-12-17, ADR-013: the struck price
+ * is labeled MSRP; between 2026-10-05 and then the label was screen-reader
+ * only). Only the amount is struck, so the label stays readable. The anchor is
+ * hidden entirely when it is not higher than the price. The amount is in the
+ * markup once, so search engines and text extractors read one price.
  */
 export default function MsrpPrice({
   price,
@@ -29,7 +24,6 @@ export default function MsrpPrice({
   className = "",
   msrpClassName = "",
   priceClassName = "",
-  anchorLabel = "MSRP",
 }: MsrpPriceProps) {
   const showAnchor = msrp > price;
   return (
@@ -38,10 +32,9 @@ export default function MsrpPrice({
         {formatPrice(price)}
       </span>
       {showAnchor && (
-        <s data-testid="msrp" className={msrpClassName}>
-          <span className="sr-only">{`${anchorLabel} `}</span>
-          {formatPrice(msrp)}
-        </s>
+        <span data-testid="msrp" className={msrpClassName}>
+          MSRP <s>{formatPrice(msrp)}</s>
+        </span>
       )}
     </span>
   );

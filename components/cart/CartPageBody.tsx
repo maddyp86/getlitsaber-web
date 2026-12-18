@@ -14,36 +14,21 @@ import { TrustBadges } from "@/components/cart/TrustBadges";
 import { track, EVENTS } from "@/lib/analytics/events";
 import { trackCheckoutHandoff } from "@/lib/analytics/checkout";
 import { buildCheckoutHref } from "@/lib/cart/checkoutHref";
-import { getDisplayShipping, formatDisplayShipping } from "@/lib/shipping";
-import { getAnchorLinePrice, getAnchorLabel, getCampaignDiscount } from "@/lib/cart/pricing";
-import { useCampaign } from "@/lib/campaign/CampaignProvider";
+import { useCartShipping } from "@/lib/cart/useCartShipping";
 import MsrpPrice from "@/components/primitives/MsrpPrice";
 import ShippingUnlockMeter from "@/components/product/ShippingUnlockMeter";
-
-// Silver (LTS-OG-SLV) Shopify variant GID — the only physical SKU. The unlock
-// meter bumps this line to two units, which trips free shipping.
-const SILVER_VARIANT_ID = "gid://shopify/ProductVariant/45098118316239";
 
 export default function CartPageBody() {
   const items = useCartItems();
   const itemCount = useItemCount();
   const subtotal = useSubtotal();
   const checkoutUrl = useCheckoutUrl();
-  const campaign = useCampaign();
-  const { removeItem, updateQty } = useCartActions();
+  const { removeItem } = useCartActions();
 
-  // Display-only mirror of the shipping the Shopify Function will charge.
-  const shippingCost = getDisplayShipping(itemCount); // number | null
-  const shippingDisplay = formatDisplayShipping(shippingCost);
-  const shippingCalcPending = shippingCost === null;
-  // Fold a known shipping charge into the shown total so it is stated up front;
-  // when unknown (flag loading) fall back to subtotal, matching "at checkout".
-  const displayTotal = subtotal + (shippingCost ?? 0);
-  // Tapping the surcharge unlock meter bumps the single Silver line to two.
-  const unlockFreeShipping = () => {
-    const line = items.find((l) => l.variantId === SILVER_VARIANT_ID) ?? items[0];
-    if (line) updateQty(line.id, 2);
-  };
+  // Display-only mirror of the shipping Shopify will charge (free at $50+),
+  // folded into the shown total so it is stated up front, plus the
+  // switch-to-2-Pack nudge.
+  const { shippingDisplay, shippingCalcPending, displayTotal, nudge } = useCartShipping();
 
   return (
     <div
@@ -154,14 +139,11 @@ export default function CartPageBody() {
                             className="font-label font-bold"
                             style={{ fontSize: "14px", color: "#00E5FF" }}
                           >
-                            <MsrpPrice price={line.lineTotal} msrp={getAnchorLinePrice(line.qty)} anchorLabel={getAnchorLabel(line.qty)} msrpClassName="font-normal text-text-muted text-[0.85em]" />
-{campaign && getCampaignDiscount(line.qty) > 0 && line.lineTotal < getAnchorLinePrice(line.qty) && (
-  <span className="block font-label font-normal uppercase tracking-wider text-text-secondary text-[10.5px] mt-0.5">{campaign.saleName}</span>
-)}
+                            <MsrpPrice price={line.lineTotal} msrp={line.msrp * line.qty} msrpClassName="font-normal text-text-muted text-[0.85em]" />
                           </span>
                           <button
                             onClick={() => {
-                              track(EVENTS.cart_remove_item, { variant: "silver", quantity: line.qty });
+                              track(EVENTS.cart_remove_item, { variant: "silver", sku: line.sku, quantity: line.qty * line.units });
                               removeItem(line.id);
                             }}
                             aria-label={`Remove ${line.title} from cart`}
@@ -202,8 +184,8 @@ export default function CartPageBody() {
                 <div className="flex flex-col gap-0 w-full">
                   <MobileSummaryRow label="Subtotal" value={`$${subtotal.toFixed(2)}`} />
                   <MobileSummaryRow label="Shipping" value={shippingDisplay} muted={shippingCalcPending} />
-                  {/* Nothing to unlock while a campaign ships every order free. */}
-{!campaign?.pricing.freeShippingAll && <ShippingUnlockMeter itemCount={itemCount} onUnlock={unlockFreeShipping} />}
+                  {/* Under $50: tap to switch the Single to the free-shipping 2-Pack. */}
+<ShippingUnlockMeter nudge={nudge} />
                   <MobileSummaryRow label="Estimated tax" value="CALCULATED AT CHECKOUT" muted noBorder />
                 </div>
 
@@ -234,7 +216,7 @@ export default function CartPageBody() {
                   disabled={!checkoutUrl}
                   onClick={() => {
                     if (checkoutUrl) {
-                      trackCheckoutHandoff("cart_page", subtotal, itemCount, items.map((i) => ({ variantId: i.variantId, quantity: i.qty })));
+                      trackCheckoutHandoff("cart_page", subtotal, items.map((i) => ({ variantId: i.variantId, sku: i.sku, quantity: i.qty })));
                       window.location.href = buildCheckoutHref(checkoutUrl);
                     }
                   }}
@@ -353,17 +335,14 @@ export default function CartPageBody() {
                             className="font-label font-bold text-text-primary text-left"
                             style={{ fontSize: "15px", width: "100px" }}
                           >
-                            <MsrpPrice price={line.lineTotal} msrp={getAnchorLinePrice(line.qty)} anchorLabel={getAnchorLabel(line.qty)} msrpClassName="font-normal text-text-muted text-[0.85em]" />
-{campaign && getCampaignDiscount(line.qty) > 0 && line.lineTotal < getAnchorLinePrice(line.qty) && (
-  <span className="block font-label font-normal uppercase tracking-wider text-text-secondary text-[10.5px] mt-0.5">{campaign.saleName}</span>
-)}
+                            <MsrpPrice price={line.lineTotal} msrp={line.msrp * line.qty} msrpClassName="font-normal text-text-muted text-[0.85em]" />
                           </span>
 
                           {/* Remove column */}
                           <div className="flex justify-center" style={{ width: "50px", paddingLeft: "5px" }}>
                             <button
                               onClick={() => {
-                                track(EVENTS.cart_remove_item, { variant: "silver", quantity: line.qty });
+                                track(EVENTS.cart_remove_item, { variant: "silver", sku: line.sku, quantity: line.qty * line.units });
                                 removeItem(line.id);
                               }}
                               aria-label={`Remove ${line.title} from cart`}
@@ -416,8 +395,8 @@ export default function CartPageBody() {
                   <div className="flex flex-col gap-2">
                     <SummaryRow label="Subtotal" value={`$${subtotal.toFixed(2)}`} />
                     <SummaryRow label="Shipping" value={shippingDisplay} muted={shippingCalcPending} />
-                    {/* Nothing to unlock while a campaign ships every order free. */}
-{!campaign?.pricing.freeShippingAll && <ShippingUnlockMeter itemCount={itemCount} onUnlock={unlockFreeShipping} />}
+                    {/* Under $50: tap to switch the Single to the free-shipping 2-Pack. */}
+<ShippingUnlockMeter nudge={nudge} />
                     <SummaryRow label="Estimated tax" value="AT CHECKOUT" muted noBorder/>
                   </div>
 
@@ -462,7 +441,7 @@ export default function CartPageBody() {
                     disabled={!checkoutUrl}
                     onClick={() => {
                     if (checkoutUrl) {
-                      trackCheckoutHandoff("cart_page", subtotal, itemCount, items.map((i) => ({ variantId: i.variantId, quantity: i.qty })));
+                      trackCheckoutHandoff("cart_page", subtotal, items.map((i) => ({ variantId: i.variantId, sku: i.sku, quantity: i.qty })));
                       window.location.href = buildCheckoutHref(checkoutUrl);
                     }
                   }}

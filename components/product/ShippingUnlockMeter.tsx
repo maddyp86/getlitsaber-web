@@ -1,29 +1,25 @@
 "use client";
 
-// Free-shipping progress meter. A single unit pays shipping and two or more
-// ship free, so this renders below 2 units and returns null otherwise.
-// The whole meter (track + label) is a button: tapping calls the caller-supplied
-// onUnlock, which bumps the cart to the free-shipping two-pack via the existing
-// cart updateQty path. After that mutation itemCount reaches 2 and this hides
-// itself through the itemCount < 2 condition below.
+// Free-shipping progress meter for a cart under the $50 free-shipping
+// threshold. The whole meter (track + label) is a button: tapping runs the
+// nudge's unlock (switch the Single to the 2-Pack, lib/cart/useCartShipping.ts).
+// Once the cart reaches $50 the hook returns no nudge and this renders nothing.
+
+import type { ShippingNudge } from "@/lib/cart/useCartShipping";
 
 interface ShippingUnlockMeterProps {
-  itemCount: number;
-  onUnlock: () => void;
+  nudge: ShippingNudge | null;
   className?: string;
 }
 
-export default function ShippingUnlockMeter({ itemCount, onUnlock, className }: ShippingUnlockMeterProps) {
-  if (itemCount >= 2) return null;
-
-  // A single-unit cart resolves to 50%.
-  const pct = Math.max(0, Math.min(100, (itemCount / 2) * 100));
+export default function ShippingUnlockMeter({ nudge, className }: ShippingUnlockMeterProps) {
+  if (!nudge) return null;
 
   return (
     <button
       type="button"
-      onClick={onUnlock}
-      aria-label="Add a second Litsaber and shipping is free"
+      onClick={nudge.unlock}
+      aria-label={nudge.ariaLabel}
       className={`group block w-full text-left cursor-pointer ${className ?? ""}`}
       style={{ borderTop: "1px solid #1a1a30", paddingTop: "12px", paddingBottom: "2px" }}
     >
@@ -33,14 +29,14 @@ export default function ShippingUnlockMeter({ itemCount, onUnlock, className }: 
       >
         <div
           className="transition-[filter] group-hover:brightness-125"
-          style={{ height: "100%", width: `${pct}%`, background: "#00E5FF", borderRadius: "4px" }}
+          style={{ height: "100%", width: `${nudge.progress}%`, background: "#00E5FF", borderRadius: "4px" }}
         />
       </div>
       <p
-        className="font-label"
+        className="font-label uppercase"
         style={{ marginTop: "8px", fontSize: "11px", letterSpacing: "1px", color: "#9a9ab5" }}
       >
-        ADD A SECOND AND SHIPPING&rsquo;S FREE
+        {nudge.label}
       </p>
     </button>
   );

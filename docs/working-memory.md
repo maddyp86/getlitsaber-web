@@ -2028,6 +2028,30 @@ gone from the footer and the policy pages' related resources, since owners
 reach the guide by QR code. Still open: the visuals (owner is handling them
 separately) and the Meta Business Manager setup, which only the owner can do.
 
+### The 2-Pack becomes a variant, and a stamp that would have charged it (2026-12-17)
+
+Matt's call: the Holiday Sale's $69.99 two-pack stays as a regular price, sold as
+its own Shopify variant (`LTS-OG-SLV-2`) so TikTok Shop and the Meta catalog can
+list it. Shipping moved to order value: $6.99 under $50, free at $50+. ADR-013.
+
+- **The trap in the shipping Function.** The `shipping-surcharge-gate` Function
+  counts line quantities, not units. A lone 2-Pack is quantity 1, so under the
+  old `surcharge` stamp it would have hidden the free rate and charged $6.99 on a
+  $69.99 order. Fix without touching the Function: stamp `threshold`, a value it
+  ignores, and let Shopify's $50 rate condition decide.
+- **Two variants, one pile of boxes.** Shopify can't share stock between
+  variants. Native Bundles can, but it doesn't reach TikTok or Meta and splits
+  the box at fulfillment. So the 2-Pack is a plain tracked variant, and the
+  orders webhook takes two Singles per 2-Pack sold and resets the 2-Pack to
+  floor(Singles / 2), compare-and-set with idempotency keys so a webhook
+  redelivery can't double-count.
+- **Deployable before Shopify catches up.** If the 2-Pack variant isn't there,
+  the card falls back to two Singles on one line at $79.98. The code can ship
+  first; the catalog change switches it on.
+- **Analytics meaning shift.** `offer_selected: two_pack` used to mean "two
+  Singles". It now means one 2-Pack line; two Singles are `custom_qty`. Any
+  chart comparing two_pack across Dec 17 needs that footnote.
+
 ## Open Questions (rolling)
 
 **Build-Phase-3 remainder — RESOLVED (built in the Commerce phases; Phase 3 handoff verified):**

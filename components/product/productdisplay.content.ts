@@ -1,4 +1,5 @@
 import { mediaUrl, videoUrl } from "@/lib/media";
+import type { PackId } from "@/lib/cart/catalog";
 
 // mediaUrl still used for swatch SVGs below
 
@@ -33,27 +34,19 @@ export const STYLE_OPTIONS: StyleOption[] = [
 ];
 
 // ─── Offers ──────────────────────────────────────────────────────────────────
-// Two offers, and they are the whole quantity choice (ADR-009). Prices are
-// computed from the live unit price in lib/cart/offers.ts; only copy lives here.
-// No savings or percentage badges: the 2-pack's only perk is free shipping.
+// Two packs, each its own Shopify variant (ADR-013). Prices come from Shopify
+// through lib/cart/catalog.ts; only copy lives here. No savings or
+// percentage tags: both prices are regular prices, anchored on MSRP.
 
 export interface OfferCopy {
-  qty: 1 | 2;
   title: string;
   badge?: string;
 }
 
-export const OFFERS: OfferCopy[] = [
-  {
-    qty: 1,
-    title: "Single",
-  },
-  {
-    qty: 2,
-    title: "Two Pack",
-    badge: "Most popular",
-  },
-];
+export const OFFER_COPY: Record<PackId, OfferCopy> = {
+  single: { title: "Single" },
+  two_pack: { title: "2-Pack", badge: "Most popular" },
+};
 
 export const MSRP_LABEL = "MSRP";
 export const FREE_SHIPPING_LABEL = "Free shipping";
@@ -69,7 +62,7 @@ export const SEE_IT_WORK_HEADING = "Three modes";
 
 export const TRUST_LINE: ReadonlyArray<{ label: string; href?: string }> = [
   { label: "SHIPS WITHIN 2 BUSINESS DAYS" },
-  { label: "FREE US SHIPPING ON 2+" },
+  { label: "FREE SHIPPING ON $50+" },
   { label: "6-MONTH LIMITED WARRANTY", href: "/policies/warranty" },
 ];
 

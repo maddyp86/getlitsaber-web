@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { quoteOffer } from "@/lib/cart/offers";
+import type { PackOffer } from "@/lib/cart/catalog";
 import MsrpPrice from "@/components/primitives/MsrpPrice";
 import { useAddToCart } from "@/lib/cart/useAddToCart";
 import { useIsCartOpen, useActiveModal } from "@/lib/ui/store";
@@ -14,9 +14,8 @@ import { mediaUrl } from "@/lib/media";
 export const BUY_CTA_ATTR = "data-buy-cta";
 
 interface StickyBuyBarProps {
-  variantId: string;
-  basePrice?: number;
-  qty: number;
+  /** The pack the bar adds (the PDP's selected pack; the Single on the homepage). */
+  offer: PackOffer;
   source: AddSource;
   /** When set, the product name links here (homepage -> PDP). */
   detailsHref?: string;
@@ -32,16 +31,14 @@ interface StickyBuyBarProps {
  * homepage's editorial sections and collided with the docked promo card.
  */
 export default function StickyBuyBar({
-  variantId,
-  basePrice,
-  qty,
+  offer,
   source,
   detailsHref,
 }: StickyBuyBarProps) {
   const [ctaVisible, setCtaVisible] = useState(true);
   const cartOpen = useIsCartOpen();
   const modalOpen = useActiveModal() !== null;
-  const addToCart = useAddToCart({ variantId, basePrice, source });
+  const addToCart = useAddToCart({ offer, source });
 
   useEffect(() => {
     // A scroll check rather than IntersectionObserver: buy controls can mount
@@ -80,7 +77,6 @@ export default function StickyBuyBar({
     document.body.classList.toggle("has-sticky-buy", !hidden);
     return () => document.body.classList.remove("has-sticky-buy");
   }, [hidden]);
-  const quote = quoteOffer(qty, basePrice);
 
   const product = (
     <>
@@ -95,12 +91,11 @@ export default function StickyBuyBar({
       </div>
       <div className="flex flex-col min-w-0">
         <span className="font-label text-eyebrow text-text-secondary tracking-widest uppercase truncate">
-          Litsaber OG · Silver{qty > 1 ? ` × ${qty}` : ""}
+          Litsaber OG · Silver{offer.id === "two_pack" ? " 2-Pack" : ""}
         </span>
         <MsrpPrice
-          price={quote.price}
-          msrp={quote.msrp}
-          anchorLabel={quote.anchorLabel}
+          price={offer.price}
+          msrp={offer.msrp}
           msrpClassName="font-label text-[11px] text-text-muted"
           priceClassName="font-label font-bold text-[18px] text-text-primary"
         />
@@ -133,7 +128,7 @@ export default function StickyBuyBar({
         <button
           type="button"
           tabIndex={hidden ? -1 : 0}
-          onClick={() => addToCart(qty)}
+          onClick={() => addToCart(1)}
           className="flex-shrink-0 bg-cta font-label font-bold text-[16px] text-text-primary rounded-md py-3 px-5 cursor-pointer touch-manipulation transition-opacity active:opacity-80"
         >
           + ADD TO CART

@@ -224,7 +224,7 @@ Full version in `BRAND.md`. The non-negotiables:
 - **No em-dashes in body copy.** Use periods, semicolons, or restructure.
 - **No exclamation marks.** Ever.
 - **No superlatives** ("premium," "revolutionary," "best-in-class," "amazing," "world's first," "ignite," "glow up").
-- **Sell price is $39.99 (MAP), MSRP is $49.99 (ADR-009, locked 2026-10-05).** $39.99 is the permanent price, not a sale. $49.99 appears only struck through, after the sell price, with no label (never "Was", "Sale" or "Save"; Matt dropped the visible "MSRP" label 2026-10-05). CTAs show $39.99 only. No sale badges, percentage-off badges, countdowns or urgency copy. **No displayed unit price may ever be below $39.99**; N units are always at least N × $39.99 (enforced in `lib/cart/pricing.ts`, tested). D2C only: wholesale pricing and B2B MSRP references are separate and unchanged. If you see other prices anywhere in the codebase, flag them — don't silently change.
+- **Two packs, regular prices (ADR-013, 2026-12-17; ADR-009 still governs MAP and copy).** Single $39.99 (MSRP $49.99), 2-Pack $69.99 (MSRP $99.98). These are permanent prices, not a sale. The MSRP appears after the sell price, struck through, with a visible "MSRP" label (only the amount is struck; never "Was", "Sale" or "Save"). CTAs show $39.99 only. No sale badges, percentage-off badges, countdowns or urgency copy, and never state the 2-Pack's per-unit figure. **No pack may ever display below its regular price**: N Singles are at least N × $39.99, N 2-Packs at least N × $69.99 (enforced per SKU in `lib/cart/pricing.ts`, tested). D2C only: wholesale pricing and B2B MSRP references are separate and unchanged. If you see other prices anywhere in the codebase, flag them — don't silently change.
 - **D2C copy bans (ADR-009):** never "premium," "sale," "deal," "affordable," "cheap," "pen," or "cart battery" in storefront copy, no 🔥, and no Star Wars or lightsaber references or imagery cues. `components/storefront-copy.test.ts` guards the main content files. **Ad-review sweep (2026-11-15):** storefront marketing copy also never names concentrates (rosin, live resin, distillate, liquid diamonds, terpenes), dispensaries, THC, vapor, clouds or smoke, and does not use "vape" as a noun or verb; say "510 battery", "aroma cartridge" (never "cart"), "breath" (never "pull", "hit" or "draw"), "thinner / thicker formulas". Compliance disclaimers (footer, policies, FAQ) may still state that we do not sell cannabis. Meta and TikTok review the landing page, not just the ad.
 - **Lead with the moment, not the spec.** "The headliner" before "800 mAh."
 - **"X, not Y" is a recurring rhetorical move.** Use it when defining the product against alternatives.
@@ -243,14 +243,11 @@ active, the exceptions below apply and nothing else changes.
   It also ends itself after Dec 17, 2026, 11:59pm Pacific, and fails closed.
 - **One config file:** `lib/campaign/holiday2026.ts` (dates, bar messages, hero
   copy, offer). Copy changes go there, not in components.
-- **Pricing exception:** two or more units take $9.99 off once (Two Pack
-  $69.99, struck from $79.99: the sale price plus the config's `multiUnitSaving`,
-  a cent above the real $79.98, by Matt's call). A single stays $39.99 with the
-  $49.99 MSRP anchor. The PDP states the saving once ("Save $10" beside the
-  main price, computed) and shows a per-unit note on the Two Pack ("$35 each"). Mirrors the Shopify automatic discount "Holiday Sale"; change both
-  together. The floor guard still applies at the campaign price.
+- **Pricing exception:** none since ADR-013. The Holiday Sale's $69.99 two-pack
+  became the regular 2-Pack variant, so campaigns no longer change pack prices
+  (`multiUnitDiscount` / `multiUnitSaving` are gone from the campaign types).
 - **Shipping exception:** every order ships free; carts are stamped
-  `_shipping_variant=holiday-free`. Outside a campaign the `surcharge` stamp
+  `_shipping_variant=holiday-free`. Outside a campaign the `threshold` stamp
   rule below is unchanged.
 - **Copy exception:** "Holiday Sale" wording is allowed in the campaign config
   and the components that render it. Never "Black Friday" or "Cyber Monday". No
@@ -270,8 +267,8 @@ active, the exceptions below apply and nothing else changes.
 - **Stripe is prohibited** for this business (vape category). Payment is via Shopify's hosted checkout, which routes to Authorize.net behind the scenes.
 - **Cannabis brands can't sell DTC.** This site sells the device (a 510-thread battery accessory). It does not sell cartridges, oil, or any cannabis product. The compliance statement lives on `/policies/disclaimer` and `/policies/age-policy` (the footer paragraph was removed 2026-11-15).
 - **18+ only (owner decision 2026-11-15, was 21+), no age gate.** The hard-wall age gate was removed for the ad launch (a competitor running Meta ads has none). The age rule (18, or the local legal age if higher) is stated on `/policies/age-policy` and in the Terms; purchasing certifies age. Do not reintroduce a gate without Matt's say-so.
-- **Shipping policy (locked 2026-10-05, ended the single-unit surcharge A/B):** a single unit pays $6.99 shipping (raised from $5.99 on 2026-12-17); two or more ship free. The charge is enforced by the `shipping-surcharge-gate` Shopify Function, which reads the `_shipping_variant` cart attribute; the storefront stamps `surcharge` on every cart (`lib/shipping.ts`). Never claim free shipping without "on 2+" (the 2-pack card and a 2+ cart may say "Free shipping" on their own, since they already are 2+). Keep the `_shipping_variant=surcharge` stamp: without it the Function ships singles free.
-- **Quantity cap is 5 units per add-to-cart action** (Silver only; Gold-specific cap revisited at launch). There are no quantity discount tiers (retired 2026-10-05, ADR-009): every unit is $39.99, and the only multi-unit perk is free shipping on 2+.
+- **Shipping policy (ADR-013, 2026-12-17; replaced "free on 2+"):** orders under $50 pay Standard, $6.99 to the lower 48 and DC, $12.99 to Hawaii, Alaska and US territories. Orders of $50 or more ship free, which covers the 2-Pack and any two units. Shopify's rate conditions charge it (Standard on every order, Free conditioned on a $50+ subtotal); `lib/shipping.ts` mirrors it for display only. The storefront stamps `_shipping_variant=threshold` on every cart: the old `shipping-surcharge-gate` Function acts only on `surcharge`, which would charge a lone 2-Pack. Never claim free shipping without "on $50+" (the 2-Pack card and a $50+ cart may say "Free shipping" on their own).
+- **Quantity cap is 5 physical units per cart line** (5 Singles, or 2 × 2-Pack; Silver only, Gold revisited at launch). There are no quantity discount tiers (retired 2026-10-05, ADR-009): the only multi-unit price is the 2-Pack variant.
 - **Promo / welcome discount — RETIRED 2026-10-05 (ADR-009).** The $5-off popup (`FloatingPromoPopup`) is deleted and the footer signup no longer offers a discount. No replacement discount. The `?discount=` passthrough stays for affiliate codes, which must be attribution-only in Shopify (any customer discount would break the $39.99 floor). Historical record follows. **(Was locked — ADR-004.)** Architecture A: HubSpot stores the contact and emails the code; Shopify owns one shared code (`WELCOME10`/`LITSABER`), "$10 off, one use per customer." Offer locked at **$10**. Two independent suppression layers: client cookie stops the popup (`COOKIE_SEEN` 72h on dismiss, `COOKIE_SUBSCRIBED` 365d on subscribe); Shopify "one per customer" stops code reuse. Frontend promo box (Figma `3770:1315`) is wired via `cartDiscountCodesUpdate` and ships as a pre-launch bundle with the backend, on Phase 5 instrumentation. Design the error state before building (absent in Figma).
 - **TSA-compliant device** but cannabis carts are not — FAQ handles this honestly.
 - **Wholesale MOQ is 5 units** (locked). Free display case at 80+ units. 4-tier wholesale pricing: Initiate, Knight, Archon, Legend.
@@ -290,7 +287,7 @@ This is the most complex feature in the build. The governing rule: **build all U
 **Variant → behavior mapping (locked):**
 - **Silver** = in stock → add-to-cart flow (opens `<CartDrawer />`). Silver is the only physical SKU available now.
 - **Gold** = coming soon → does NOT add to cart; opens the **waitlist modal** (same form as the "Gold Edition" Editions box).
-- **Quantity** = the dimension that varies. The PDP shows two offers, Single and Two Pack ("Most popular"), and they are the whole quantity choice (no stepper); each adds `qty × Silver` to the cart at $39.99 a unit. See "Phase 2 decisions" → "Bundle SKU strategy".
+- **Pack** = the dimension that varies (ADR-013). The PDP shows two offers, Single and 2-Pack ("Most popular"), each its own Shopify variant, and they are the whole quantity choice (no stepper); each adds one line of its variant. Pack data lives in `lib/cart/catalog.ts`.
 
 **Editions row — three boxes, three actions (CONFIRMED 2026-05-23 — all three open as described, no longer open questions):**
 - Box 1 "OG Silver / SHOP NOW" → navigates to the Shop page (`/shop/litsaber-og`). No modal.
@@ -366,30 +363,31 @@ If any of these aren't true, the work isn't done — say so and propose what's l
 
 ## Phase 2 decisions (locked)
 
-- **Offer and pricing model (FINAL 2026-10-05, ADR-009, supersedes the 2026-05-27 tier ladder):** One Silver SKU at **$39.99 a unit (MAP)**. No tiers, no bundle discount. The PDP shows exactly two offers and no quantity stepper (a shopper wanting more adds again; the cart caps at 5):
+- **Offer and pricing model (FINAL 2026-12-17, ADR-013, supersedes the ADR-009 per-unit model):** one product, option `Pack`, two variants with shared stock. No tiers. The PDP shows exactly two offers and no quantity stepper (a shopper wanting more adds again; a line caps at 5 units):
 
   ```
-  Single    $39.99 ~~$49.99~~   + $5.99 shipping
-  Two Pack  $79.98 ~~$99.98~~   Free shipping      badge: "Most popular"
+  Single  LTS-OG-SLV    $39.99  MSRP ~~$49.99~~   + $6.99 shipping
+  2-Pack  LTS-OG-SLV-2  $69.99  MSRP ~~$99.98~~   Free shipping   badge: "Most popular"
   ```
 
   No "Built to last" block on the PDP (Matt cut it 2026-10-05 as redundant with the accordion tabs).
 
-  Prices come from `lib/cart/pricing.ts` + `lib/cart/offers.ts`, driven by the live Shopify variant price and floor-guarded at $39.99. **Shopify is the source of truth for charged amounts**: the Silver variant is $39.99 with compare-at $49.99, and the four tier automatic discounts are deactivated. If Shopify ever returns a cart line below the floor, the storefront shows the floor and fires `price_floor_violation`.
+  Prices come from `lib/cart/catalog.ts` (`resolvePackOffers`) + `lib/cart/offers.ts`, driven by the live Shopify variant prices and floor-guarded per pack. Until the 2-Pack variant exists the 2-Pack card falls back to two Singles on one line. **Shopify is the source of truth for charged amounts**: the variants carry the prices above with the MSRP as compare-at, and no automatic discount applies to them. Stock: the orders webhook takes two Singles per 2-Pack sold and resets the 2-Pack to floor(Singles / 2) (`lib/inventory/packSync.ts`). If Shopify ever returns a cart line below the floor, the storefront shows the floor and fires `price_floor_violation`.
 
-  **Cart cap:** 5 units per Silver line. At cap, PDP surfaces a "Need more? See wholesale →" link to `/wholesale`.
+  **Cart cap:** 5 physical units per line. At cap, PDP surfaces a "Need more? See wholesale →" link to `/wholesale`.
 
-  **Cart UI:** lines display real quantities ("Litsaber Silver × 2") with the line total and the MSRP anchor. No "Save $X" lines. **No quantity stepper in drawer or cart page** — PDP owns quantity selection. The free-shipping meter ("Add a second and shipping's free") is the one cart-side quantity nudge.
+  **Cart UI:** lines display the pack and quantity ("Litsaber OG — Silver 2-Pack") with the line total and the MSRP anchor. No "Save $X" lines. **No quantity stepper in drawer or cart page** — PDP owns quantity selection. The free-shipping meter is the one cart-side nudge: a lone Single is offered the swap to the 2-Pack ("Make it a 2-Pack for $69.99. Shipping's free.") once `TWO_PACK_VARIANT_ID` is set in `lib/cart/catalog.ts`, and "Add a second" until then.
 
   **No mix-and-match UI for now.** Revisited when Gold ships.
 
-  **Native Bundles is OFF the table** — it doesn't expose variant IDs through the Storefront API, which a headless cart needs.
+  **Native Bundles is OFF the table** — it doesn't expose variant IDs through the Storefront API, which a headless cart needs, doesn't publish to TikTok Shop or the Meta catalog, and splits into component lines at fulfillment.
 
   **Decision history** — reversed twice during build:
   1. Dedicated $99.99 Two Pack variant → reversed because it would split inventory for a single physical good.
   2. Single SKU with the Two Pack modeled as one logical cart line at $99.99 → reversed because the model had no clean answer for quantities of 3, 4, or 5.
   3. Quantity discount on a single SKU, $49.99 base, tiers to $179.99 for 5 → retired 2026-10-05: tiers pushed the unit price as low as $36 and read as a discount product.
-  4. Flat $39.99 MAP on every unit, MSRP anchor, free shipping on 2+ (this entry, ADR-009).
+  4. Flat $39.99 MAP on every unit, MSRP anchor, free shipping on 2+ (ADR-009) → replaced 2026-12-17 (Matt's 2-Pack requirements): TikTok Shop and the Meta catalog can only sell a variant, and the Holiday Sale's $69.99 two-pack became the regular price.
+  5. Two variants, Single $39.99 and 2-Pack $69.99, shared stock, free shipping at $50 (this entry, ADR-013).
 
 - **PDP long-form copy:** Rewritten 2026-10-05 (ADR-009, pending Matt's copy review). Originally: approved for rewrite. Current Figma copy ("Ignite your night... world's first... glow-up accessory") violates BRAND.md and must be replaced with copy matching the established voice. Rewrite happens during Phase 2 scaffold; flag for review before commit.
 - **Age gate:** removed 2026-11-15 (see Commerce constraints). History: 30-day cookie, hard wall, EXIT to google.com.
