@@ -173,7 +173,7 @@ export async function POST(req: Request): Promise<Response> {
   // contribution below silently becomes "costs with no revenue" and subtracts a
   // fabricated loss from the experiment's primary metric.
   const subtotal = parseMoney(order.current_subtotal_price);
-  // Shopify charges shipping (0 or 5.99). Prefer the money set; fall back to summing lines.
+  // Shopify charges shipping (0 or the Standard rate, $6.99 since 2026-12-17). Prefer the money set; fall back to summing lines.
   // Absent genuinely means nothing was charged here, so 0 is the right default.
   const shippingAmount =
     parseFloat(order.total_shipping_price_set?.shop_money?.amount ?? "") ||

@@ -11,7 +11,7 @@ describe("checkout handoff", () => {
     trackCheckoutHandoff("drawer", 79.98, 2);
     trackCheckoutHandoff("cart_page", 119.97, 3);
     expect(track.mock.calls.map((c) => c[1])).toEqual([
-      { route: "buy_now", source: "buy_now", offer_selected: "single", item_count: 1, cart_value: 39.99, shipping_amount: 5.99, has_promo_code: false },
+      { route: "buy_now", source: "buy_now", offer_selected: "single", item_count: 1, cart_value: 39.99, shipping_amount: 6.99, has_promo_code: false },
       { route: "cart", source: "drawer", offer_selected: "two_pack", item_count: 2, cart_value: 79.98, shipping_amount: 0, has_promo_code: false },
       { route: "cart", source: "cart_page", offer_selected: "custom_qty", item_count: 3, cart_value: 119.97, shipping_amount: 0, has_promo_code: false },
     ]);

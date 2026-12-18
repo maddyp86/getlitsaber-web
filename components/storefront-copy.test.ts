@@ -93,8 +93,8 @@ describe("storefront copy", () => {
     for (const file of STOREFRONT_FILES) {
       for (const literal of read(file).match(/\$\d+\.\d{2}\b/g) ?? []) {
         const amount = parseFloat(literal.slice(1));
-        // $5.99 is the shipping rate, not a product price.
-        if (amount === 5.99) continue;
+        // $6.99 (was $5.99) is the shipping rate, not a product price.
+        if (amount === 5.99 || amount === 6.99) continue;
         expect(amount, `${file}: ${literal}`).toBeGreaterThanOrEqual(39.99);
       }
     }

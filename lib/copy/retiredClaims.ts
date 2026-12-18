@@ -4,7 +4,7 @@
 // come back on the product page, cart or policies without failing one of them.
 //
 // Current, owner-confirmed wording: orders ship within 2 business days via
-// USPS Ground Advantage, 2–5 business days in transit; $5.99 shipping on one
+// USPS Ground Advantage, 2–5 business days in transit; $6.99 shipping on one
 // unit, free on two or more; 14-day returns on unopened devices; 6-month
 // limited warranty, replacement only; 10 colors.
 

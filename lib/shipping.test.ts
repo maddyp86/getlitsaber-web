@@ -9,10 +9,10 @@ import {
 import { HOLIDAY_2026 } from "@/lib/campaign/holiday2026";
 
 describe("shipping rules", () => {
-  it("charges $5.99 flat for a single unit", () => {
-    expect(SINGLE_UNIT_SHIPPING).toBe(5.99);
-    expect(getDisplayShipping(1)).toBe(5.99);
-    expect(formatDisplayShipping(getDisplayShipping(1))).toBe("$5.99");
+  it("charges $6.99 flat for a single unit", () => {
+    expect(SINGLE_UNIT_SHIPPING).toBe(6.99);
+    expect(getDisplayShipping(1)).toBe(6.99);
+    expect(formatDisplayShipping(getDisplayShipping(1))).toBe("$6.99");
   });
 
   it.each([2, 3, 4, 5, 12])("ships %i units free", (units) => {
@@ -42,6 +42,6 @@ describe("shipping during the holiday campaign", () => {
 
   it("goes back to the surcharge stamp with no campaign", () => {
     expect(shippingAttributeValue(null)).toBe("surcharge");
-    expect(getDisplayShipping(1, null)).toBe(5.99);
+    expect(getDisplayShipping(1, null)).toBe(6.99);
   });
 });
