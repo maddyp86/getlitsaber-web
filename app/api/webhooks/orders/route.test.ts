@@ -24,7 +24,7 @@ vi.mock("@/supabase/client", () => ({
 
 // The Admin API inventory sync is exercised in lib/inventory; here only that
 // the webhook calls it, with what, and once per order.
-const packSync = vi.fn(async (..._args: unknown[]) => ({ status: "synced" }));
+const packSync = vi.fn<(...args: unknown[]) => Promise<{ status: string }>>(async () => ({ status: "synced" }));
 vi.mock("@/lib/inventory/packSync", () => ({
   syncPackInventoryForOrder: (...args: unknown[]) => packSync(...args),
 }));
