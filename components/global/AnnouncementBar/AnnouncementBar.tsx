@@ -22,7 +22,7 @@ interface AnnouncementBarProps {
 
 const TONE_CLASSES = {
   campaign: "bg-holiday-bar text-holiday-bar-ink",
-  regular: "bg-cta text-text-primary",
+  regular: "bg-accent-cyan text-background-primary",
 } as const;
 
 /**
