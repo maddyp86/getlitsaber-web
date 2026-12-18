@@ -38,13 +38,13 @@ export const S01_PARA1: Para = [
 
 // Shipping rates (ADR-013, 2026-12-17). Mirrors the Shopify General profile.
 export const S01_PARA2: Para = [
-  { t: "txt", v: "Orders under $50 ship for " },
+  { t: "txt", v: "Within the contiguous US and DC, orders under $50 ship for " },
   { t: "b", v: "$6.99" },
-  { t: "txt", v: " within the contiguous US and DC, and " },
-  { t: "b", v: "$12.99" },
-  { t: "txt", v: " to Hawaii, Alaska and US territories. Orders of " },
+  { t: "txt", v: " and orders of " },
   { t: "b", v: "$50 or more ship free" },
-  { t: "txt", v: ", which includes the 2-Pack and any order of two or more Litsabers." },
+  { t: "txt", v: ", which includes the 2-Pack and any order of two or more Litsabers. Orders to Hawaii, Alaska and US territories ship for " },
+  { t: "b", v: "$12.99" },
+  { t: "txt", v: "." },
 ];
 
 export const S01_PARA3: Para = [

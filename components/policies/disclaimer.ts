@@ -80,7 +80,7 @@ export const S05_PARA1: Para = [
 export const S05_PARA2: Para = [
   {
     t: "txt",
-    v: "Shipping is charged on orders under $50 and is free on orders of $50 or more, which includes the 2-Pack and any two units, as stated at checkout and in our ",
+    v: "Within the contiguous US and DC, shipping is charged on orders under $50 and is free on orders of $50 or more, which includes the 2-Pack and any two units. Orders to Hawaii, Alaska and US territories pay a flat rate. Rates are stated at checkout and in our ",
   },
   { t: "link", v: "Shipping & Returns policy", href: "/policies/shipping-returns" },
   {

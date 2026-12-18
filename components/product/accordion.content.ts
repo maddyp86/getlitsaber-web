@@ -178,7 +178,7 @@ export const ACCORDION_ITEMS: AccordionItem[] = [
       type: "prose",
       blocks: [
         {
-          lead: `${formatDisplayShipping(STANDARD_SHIPPING)} shipping on a Single (${formatDisplayShipping(REMOTE_SHIPPING)} to Hawaii, Alaska and US territories). The 2-Pack, and any order of $50 or more, ships free.`,
+          lead: `${formatDisplayShipping(STANDARD_SHIPPING)} shipping on a Single. The 2-Pack, and any order of $50 or more, ships free to the contiguous US and DC. Hawaii, Alaska and US territories: ${formatDisplayShipping(REMOTE_SHIPPING)} flat.`,
           text: "Ships from California, Monday through Friday.",
         },
         {

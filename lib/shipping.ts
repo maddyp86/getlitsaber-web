@@ -28,7 +28,7 @@ export const STANDARD_SHIPPING = 6.99;
 /** Standard rate to Hawaii, Alaska and US territories. Copy only; checkout charges it. */
 export const REMOTE_SHIPPING = 12.99;
 
-/** Order subtotal (before shipping and tax) at which shipping is free. */
+/** Order subtotal (before shipping and tax) at which shipping is free, contiguous US and DC. Hawaii, Alaska and territories always pay REMOTE_SHIPPING. */
 export const FREE_SHIPPING_THRESHOLD = 50;
 
 /** @deprecated Name from the units-based policy; same value as STANDARD_SHIPPING. */

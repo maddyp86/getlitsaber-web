@@ -22,12 +22,19 @@ threshold.
 
 ## Decision
 
-**Two variants on one product, option `Pack`.**
+**Two variants on one product, options Color (Silver) and Pack (Single, 2-Pack).**
+Created 2026-12-17: the 2-Pack is `gid://shopify/ProductVariant/46885289885903`.
+The requirements asked to rename Color to Pack, but Shopify refused: Color is
+linked to the category color metafield the catalogs read. Pack was added as a
+second option instead, which also leaves room for Gold.
 
 | Pack   | SKU            | Price  | MSRP (struck, labeled) | Shipping |
 |--------|----------------|--------|------------------------|----------|
-| Single | `LTS-OG-SLV`   | $39.99 | $49.99                 | $6.99 ($12.99 HI, AK, territories) |
+| Single | `LTS-OG-SLV`   | $39.99 | $49.99                 | $6.99 |
 | 2-Pack | `LTS-OG-SLV-2` | $69.99 | $99.98                 | Free (order is $50+) |
+
+Shipping is for the contiguous US and DC. Hawaii, Alaska and US territories pay
+$12.99 on every order: that zone has no free rate.
 
 - The Single keeps its variant GID, so pixel ids, URLs and the Meta catalog
   item hold.

@@ -1,5 +1,5 @@
 // The sellable packs of Litsaber OG Silver (ADR-013). One Shopify product,
-// option "Pack", two variants:
+// options Color (Silver) and Pack (Single, 2-Pack), two variants:
 //
 //   Single  LTS-OG-SLV    $39.99   MSRP $49.99   + shipping under $50
 //   2-Pack  LTS-OG-SLV-2  $69.99   MSRP $99.98   ships free
@@ -47,10 +47,10 @@ export const SINGLE_VARIANT_ID = "gid://shopify/ProductVariant/45098118316239";
 
 /**
  * 2-Pack (LTS-OG-SLV-2) variant GID, for surfaces with no product fetch (the
- * cart drawer's switch-to-2-Pack nudge). null until the variant exists in
- * Shopify; the nudge then falls back to adding a second Single.
+ * cart drawer's switch-to-2-Pack nudge). Created 2026-12-17. If it is ever
+ * null, the nudge falls back to adding a second Single.
  */
-export const TWO_PACK_VARIANT_ID: string | null = null;
+export const TWO_PACK_VARIANT_ID: string | null = "gid://shopify/ProductVariant/46885289885903";
 
 export function packForSku(sku: string | null | undefined): PackSpec | null {
   if (!sku) return null;
