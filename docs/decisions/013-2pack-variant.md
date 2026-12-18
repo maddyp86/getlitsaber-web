@@ -33,8 +33,12 @@ second option instead, which also leaves room for Gold.
 | Single | `LTS-OG-SLV`   | $39.99 | $49.99                 | $6.99 |
 | 2-Pack | `LTS-OG-SLV-2` | $69.99 | $99.98                 | Free (order is $50+) |
 
-Shipping is for the contiguous US and DC. Hawaii, Alaska and US territories pay
-$12.99 on every order: that zone has no free rate.
+Free at $50+ applies everywhere in the US. Under $50, Hawaii, Alaska and US
+territories pay $12.99 instead of $6.99. (Free there was added the same night,
+on Matt's call: Ground Advantage to HI/AK runs $9 to $10, a few dollars over a
+lower-48 label, and one rule with no asterisk keeps the cart's "FREE" true
+before the address is known. Free orders ship Ground Advantage, never Priority,
+which runs $16 to $18.)
 
 - The Single keeps its variant GID, so pixel ids, URLs and the Meta catalog
   item hold.
