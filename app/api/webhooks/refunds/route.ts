@@ -13,6 +13,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { PostHog } from "posthog-node";
 import { getOrderByShopifyId } from "@/supabase/client";
+import { syncPackInventoryForRestock } from "@/lib/inventory/packSync";
 
 export const dynamic = "force-dynamic";
 
@@ -26,12 +27,27 @@ interface ShopifyRefundTransaction {
   currency?: string;
 }
 
+interface ShopifyRefundLineItem {
+  quantity: number;
+  /** "no_restock", "cancel", "return" or "legacy_restock". */
+  restock_type?: string | null;
+  line_item?: { sku?: string | null } | null;
+}
+
 interface ShopifyRefund {
   id: number;
   order_id: number;
   note: string | null;
   created_at?: string;
   transactions?: ShopifyRefundTransaction[];
+  refund_line_items?: ShopifyRefundLineItem[];
+}
+
+/** Lines this refund put back in stock, by SKU. */
+function restockedLines(refund: ShopifyRefund): Array<{ sku: string; quantity: number }> {
+  return (refund.refund_line_items ?? [])
+    .filter((l) => l.restock_type && l.restock_type !== "no_restock" && l.quantity > 0)
+    .map((l) => ({ sku: l.line_item?.sku ?? "", quantity: l.quantity }));
 }
 
 function verifyShopifyHmac(rawBody: string, headerHmac: string, secret: string): boolean {
@@ -80,6 +96,22 @@ export async function POST(req: Request): Promise<Response> {
     console.error("[webhook/refunds] Failed to parse refund JSON", err);
     // Return 200 so Shopify doesn't retry a malformed payload
     return new Response("Bad payload", { status: 200 });
+  }
+
+  // A restocked 2-Pack goes back to Shopify as one 2-Pack; its two Singles
+  // must go back to the pool (ADR-013). Idempotent per refund id.
+  const restocked = restockedLines(refund);
+  if (restocked.length > 0) {
+    try {
+      const sync = await syncPackInventoryForRestock(String(refund.id), restocked);
+      if (sync.status !== "skipped") {
+        console.info("[webhook/refunds] 2-Pack inventory sync:", refund.id, JSON.stringify(sync));
+      } else if (sync.reason !== "no restocked Litsaber lines") {
+        console.warn("[webhook/refunds] 2-Pack inventory sync skipped:", refund.id, sync.reason);
+      }
+    } catch (err) {
+      console.error("[webhook/refunds] 2-Pack inventory sync failed, check Singles for refund:", refund.id, err);
+    }
   }
 
   const amount = refundAmount(refund);

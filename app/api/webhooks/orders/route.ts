@@ -4,7 +4,8 @@
 import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { PostHog } from "posthog-node";
 import { insertOrder } from "@/supabase/client";
-import { offerForQty } from "@/lib/cart/offers";
+import { offerForLines, unitsForLines, skusForLines } from "@/lib/cart/offers";
+import { syncPackInventoryForOrder } from "@/lib/inventory/packSync";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,8 @@ export const dynamic = "force-dynamic";
 
 interface ShopifyLineItem {
   quantity: number;
+  /** LTS-OG-SLV (Single) or LTS-OG-SLV-2 (2-Pack). May be null or empty. */
+  sku?: string | null;
 }
 
 interface ShopifyDiscountCode {
@@ -111,7 +114,11 @@ export async function POST(req: Request): Promise<Response> {
   const orderId = String(order.id);
   const orderValue = parseFloat(order.total_price) || 0;
   const discountAmount = parseFloat(order.total_discounts) || 0;
-  const itemCount = order.line_items.reduce((sum, li) => sum + li.quantity, 0);
+  // Lines by SKU. item_count is physical units (a 2-Pack counts two), as it
+  // was when the 2-pack was two Singles, so units-per-order keeps its meaning.
+  const skuLines = order.line_items.map((li) => ({ sku: li.sku ?? "", quantity: li.quantity }));
+  const itemCount = unitsForLines(skuLines);
+  const skus = skusForLines(skuLines);
   const hasPromoCode = order.discount_codes.length > 0;
   const discountCode = order.discount_codes[0]?.code ?? null;
 
@@ -178,17 +185,17 @@ export async function POST(req: Request): Promise<Response> {
   const shippingAmount =
     parseFloat(order.total_shipping_price_set?.shop_money?.amount ?? "") ||
     (order.shipping_lines ?? []).reduce((sum, l) => sum + (parseFloat(l.price) || 0), 0);
-  // Shipping stamp the delivery Function read ("surcharge" on every cart since
-  // the A/B ended 2026-10-05). Kept on the event and in Supabase as a record
-  // of which shipping rule the order was charged under.
+  // Shipping stamp the delivery Function read: "surcharge" from the end of the
+  // A/B (2026-10-05) to 2026-12-17, "threshold" since (ADR-013). The raw value
+  // goes on the event; the Supabase column keeps only the A/B arms.
   const shippingVariant =
     order.note_attributes?.find((a) => a.name === "_shipping_variant")?.value?.trim() || "unknown";
   const assignedArm =
     shippingVariant === "control" || shippingVariant === "surcharge" ? shippingVariant : null;
 
-  // Which PDP offer the order corresponds to. Derived from units, the same rule
-  // the storefront's product_offer_selected event uses, so the two always agree.
-  const offerSelected = offerForQty(itemCount);
+  // Which offer the order is: "single", "two_pack" (one 2-Pack) or
+  // "custom_qty". Same rule as the storefront's checkout_started event.
+  const offerSelected = offerForLines(skuLines);
 
   // Contribution per order — the shipping-surcharge experiment's true success
   // metric, baked onto the event so PostHog can test it natively (metrics can
@@ -239,6 +246,26 @@ export async function POST(req: Request): Promise<Response> {
     // Continue — Supabase hiccup must not cause Shopify to retry-storm
   }
 
+  // 4b. One stock pool for Single and 2-Pack (ADR-013): take two Singles per
+  // 2-Pack sold and reset the 2-Pack to floor(Singles / 2). Runs for every
+  // channel's orders (web, TikTok Shop, Meta), paid or not, since Shopify
+  // reserves stock at order creation. Skipped on a known redelivery; the
+  // idempotency key on the Admin write covers one that slips past (DB down).
+  if (inserted || dbError) {
+    try {
+      const sync = await syncPackInventoryForOrder(orderId, skuLines);
+      if (sync.status === "skipped" && sync.reason !== "no Litsaber lines") {
+        console.warn("[webhook/orders] 2-Pack inventory sync skipped:", orderId, sync.reason);
+      } else if (sync.status !== "skipped") {
+        console.info("[webhook/orders] 2-Pack inventory sync:", orderId, JSON.stringify(sync));
+      }
+    } catch (err) {
+      // Never fail the webhook over this: the scheduled resync corrects the
+      // 2-Pack count, and the log names the order for a manual Singles fix.
+      console.error("[webhook/orders] 2-Pack inventory sync failed, check Singles for order:", orderId, err);
+    }
+  }
+
   // 5. Fire PostHog server-side purchase event.
   //
   // Shopify delivers webhooks AT LEAST ONCE: a delivery that doesn't get a 2xx
@@ -282,6 +309,7 @@ export async function POST(req: Request): Promise<Response> {
           order_number: order.name,
           order_value: orderValue,
           item_count: itemCount,
+          skus,
           currency: order.currency,
           has_promo_code: hasPromoCode,
           discount_code: discountCode,

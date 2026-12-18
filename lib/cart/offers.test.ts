@@ -1,51 +1,78 @@
 import { describe, expect, it } from "vitest";
-import { offerForQty, quoteOffer, showsMsrpAnchor } from "./offers";
+import { fallbackOffers, offerForLines, quoteOffer, showsMsrpAnchor, skusForLines, unitsForLines } from "./offers";
+import { SINGLE_SKU, TWO_PACK_SKU } from "./catalog";
 import { HOLIDAY_2026 } from "@/lib/campaign/holiday2026";
 
-describe("offerForQty", () => {
-  it("names the single, the 2-pack and the stepper path", () => {
-    expect(offerForQty(1)).toBe("single");
-    expect(offerForQty(2)).toBe("two_pack");
-    expect(offerForQty(3)).toBe("custom_qty");
-    expect(offerForQty(5)).toBe("custom_qty");
+const [SINGLE, TWO_PACK] = fallbackOffers();
+
+describe("offerForLines", () => {
+  it("names one Single and one 2-Pack", () => {
+    expect(offerForLines([{ sku: SINGLE_SKU, quantity: 1 }])).toBe("single");
+    expect(offerForLines([{ sku: TWO_PACK_SKU, quantity: 1 }])).toBe("two_pack");
+  });
+
+  it("calls two Singles custom_qty, not two_pack", () => {
+    expect(offerForLines([{ sku: SINGLE_SKU, quantity: 2 }])).toBe("custom_qty");
+  });
+
+  it("calls mixes, multiples and empty carts custom_qty", () => {
+    expect(offerForLines([{ sku: TWO_PACK_SKU, quantity: 2 }])).toBe("custom_qty");
+    expect(
+      offerForLines([
+        { sku: SINGLE_SKU, quantity: 1 },
+        { sku: TWO_PACK_SKU, quantity: 1 },
+      ])
+    ).toBe("custom_qty");
+    expect(offerForLines([])).toBe("custom_qty");
+  });
+
+  it("ignores zero-quantity lines", () => {
+    expect(
+      offerForLines([
+        { sku: TWO_PACK_SKU, quantity: 1 },
+        { sku: SINGLE_SKU, quantity: 0 },
+      ])
+    ).toBe("two_pack");
+  });
+});
+
+describe("unitsForLines and skusForLines", () => {
+  it("counts a 2-Pack as two units", () => {
+    expect(
+      unitsForLines([
+        { sku: SINGLE_SKU, quantity: 1 },
+        { sku: TWO_PACK_SKU, quantity: 2 },
+      ])
+    ).toBe(5);
+  });
+
+  it("lists distinct SKUs in order", () => {
+    expect(
+      skusForLines([
+        { sku: TWO_PACK_SKU, quantity: 1 },
+        { sku: SINGLE_SKU, quantity: 1 },
+        { sku: TWO_PACK_SKU, quantity: 1 },
+      ])
+    ).toEqual([TWO_PACK_SKU, SINGLE_SKU]);
   });
 });
 
 describe("quoteOffer", () => {
-  it("quotes the single at $39.99 against $49.99 MSRP, plus $6.99 shipping", () => {
-    expect(quoteOffer(1)).toEqual({ id: "single", qty: 1, price: 39.99, msrp: 49.99, anchorLabel: "MSRP", shipping: 6.99, discounted: false });
+  it("quotes the Single at $39.99 against $49.99 MSRP, plus $6.99 shipping", () => {
+    expect(quoteOffer(SINGLE, null)).toEqual({ id: "single", price: 39.99, msrp: 49.99, shipping: 6.99 });
   });
 
-  it("quotes the 2-pack at $79.98 against $99.98 MSRP, shipping free", () => {
-    expect(quoteOffer(2)).toEqual({ id: "two_pack", qty: 2, price: 79.98, msrp: 99.98, anchorLabel: "MSRP", shipping: 0, discounted: false });
+  it("quotes the 2-Pack at $69.99 against $99.98 MSRP, shipping free", () => {
+    expect(quoteOffer(TWO_PACK, null)).toEqual({ id: "two_pack", price: 69.99, msrp: 99.98, shipping: 0 });
   });
 
-  it("quotes custom quantities linearly with free shipping", () => {
-    expect(quoteOffer(3)).toEqual({ id: "custom_qty", qty: 3, price: 119.97, msrp: 149.97, anchorLabel: "MSRP", shipping: 0, discounted: false });
+  it("hides the MSRP anchor when the price is not below it", () => {
+    expect(showsMsrpAnchor(quoteOffer(SINGLE, null))).toBe(true);
+    expect(showsMsrpAnchor(quoteOffer({ ...SINGLE, price: 49.99 }, null))).toBe(false);
   });
 
-  it("hides the MSRP anchor if the live price is not below MSRP", () => {
-    expect(showsMsrpAnchor(quoteOffer(1))).toBe(true);
-    expect(showsMsrpAnchor(quoteOffer(1, 49.99))).toBe(false);
-  });
-});
-
-// Holiday Sale 2026 (ADR-012). The regular quotes above must not move.
-describe("quoteOffer during the holiday campaign", () => {
-  it("keeps the single at $39.99 against $49.99 MSRP and ships it free", () => {
-    expect(quoteOffer(1, 39.99, HOLIDAY_2026)).toEqual({
-      id: "single", qty: 1, price: 39.99, msrp: 49.99, anchorLabel: "MSRP", shipping: 0, discounted: false,
-    });
-  });
-
-  it("quotes the 2-pack at $69.99 against the campaign anchor $79.99, shipping free", () => {
-    expect(quoteOffer(2, 39.99, HOLIDAY_2026)).toEqual({
-      id: "two_pack", qty: 2, price: 69.99, msrp: 79.99, anchorLabel: "was", shipping: 0, discounted: true,
-    });
-  });
-
-  it("takes the discount once, not per pair", () => {
-    expect(quoteOffer(3, 39.99, HOLIDAY_2026).price).toBe(109.98);
-    expect(quoteOffer(4, 39.99, HOLIDAY_2026).price).toBe(149.97);
+  it("ships a Single free while a free-shipping campaign is on, at the same price", () => {
+    expect(quoteOffer(SINGLE, HOLIDAY_2026)).toEqual({ id: "single", price: 39.99, msrp: 49.99, shipping: 0 });
+    expect(quoteOffer(TWO_PACK, HOLIDAY_2026).price).toBe(69.99);
   });
 });

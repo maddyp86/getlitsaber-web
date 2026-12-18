@@ -1,5 +1,5 @@
 import { COMPATIBILITY_STATEMENT } from "./specs.content";
-import { SINGLE_UNIT_SHIPPING, formatDisplayShipping } from "@/lib/shipping";
+import { STANDARD_SHIPPING, REMOTE_SHIPPING, formatDisplayShipping } from "@/lib/shipping";
 
 export interface AccordionBullet {
   lead: string;
@@ -178,7 +178,7 @@ export const ACCORDION_ITEMS: AccordionItem[] = [
       type: "prose",
       blocks: [
         {
-          lead: `${formatDisplayShipping(SINGLE_UNIT_SHIPPING)} shipping on one unit. Free on two or more.`,
+          lead: `${formatDisplayShipping(STANDARD_SHIPPING)} shipping on a Single. The 2-Pack, and any order of $50 or more, ships free to the contiguous US and DC. Hawaii, Alaska and US territories: ${formatDisplayShipping(REMOTE_SHIPPING)} flat.`,
           text: "Ships from California, Monday through Friday.",
         },
         {

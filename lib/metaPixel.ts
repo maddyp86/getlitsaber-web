@@ -138,31 +138,40 @@ export function pageView(): string | null {
   return sendMetaEvent("PageView", {}, { single: true });
 }
 
+// Content ids stay the numeric variant id (what the Shopify Facebook app
+// puts in the catalog), so the 2-Pack variant is its own catalog item. The SKU
+// rides along as a custom `skus` parameter so Single vs 2-Pack reads at a
+// glance in Events Manager (ADR-013).
+
 export interface ViewContentParams {
   /** Shopify variant GID (or SKU). */
   variantId: string;
+  /** Variant SKU (LTS-OG-SLV / LTS-OG-SLV-2). */
+  sku?: string;
   /** Unit price in dollars, the live floor-guarded Shopify price. */
   value: number;
 }
 
-export function viewContent({ variantId, value }: ViewContentParams): string | null {
+export function viewContent({ variantId, sku, value }: ViewContentParams): string | null {
   return sendMetaEvent("ViewContent", {
     content_ids: [contentIdFor(variantId)],
     content_type: "product",
     value: round2(value),
     currency: META_CURRENCY,
+    ...(sku ? { skus: [sku] } : {}),
   });
 }
 
 export interface AddToCartParams {
   variantId: string;
+  sku?: string;
   /** Units added by this action. */
   quantity: number;
   /** Dollars for exactly those units: line unit price x quantity. */
   value: number;
 }
 
-export function addToCart({ variantId, quantity, value }: AddToCartParams): string | null {
+export function addToCart({ variantId, sku, quantity, value }: AddToCartParams): string | null {
   const id = contentIdFor(variantId);
   return sendMetaEvent("AddToCart", {
     content_ids: [id],
@@ -170,12 +179,14 @@ export function addToCart({ variantId, quantity, value }: AddToCartParams): stri
     contents: [{ id, quantity }],
     value: round2(value),
     currency: META_CURRENCY,
+    ...(sku ? { skus: [sku] } : {}),
   });
 }
 
 export interface CheckoutLine {
   variantId: string;
   quantity: number;
+  sku?: string;
 }
 
 export interface InitiateCheckoutParams {
@@ -185,6 +196,7 @@ export interface InitiateCheckoutParams {
 }
 
 export function initiateCheckout({ lines, value }: InitiateCheckoutParams): string | null {
+  const skus = Array.from(new Set(lines.map((l) => l.sku).filter((s): s is string => Boolean(s))));
   return sendMetaEvent("InitiateCheckout", {
     content_ids: lines.map((l) => contentIdFor(l.variantId)),
     content_type: "product",
@@ -192,5 +204,6 @@ export function initiateCheckout({ lines, value }: InitiateCheckoutParams): stri
     num_items: lines.reduce((acc, l) => acc + l.quantity, 0),
     value: round2(value),
     currency: META_CURRENCY,
+    ...(skus.length ? { skus } : {}),
   });
 }

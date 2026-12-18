@@ -9,6 +9,7 @@ import { POLICIES_EFFECTIVE_DATE } from "@/components/policies/shared";
 import {
   QUICK_SUMMARY,
   S01_PARA1,
+  S01_PARA2,
   S01_PARA3,
   S01_PARA4,
   S02_PARA1,
@@ -54,6 +55,7 @@ export default function ShippingReturnsPage() {
         {/* 01 — Shipping */}
         <PolicySection number="01" title="Shipping">
           <p className={P}>{renderPara(S01_PARA1)}</p>
+          <p className={P}>{renderPara(S01_PARA2)}</p>
           <p className={P}>{renderPara(S01_PARA3)}</p>
           <p className={P}>{renderPara(S01_PARA4)}</p>
         </PolicySection>

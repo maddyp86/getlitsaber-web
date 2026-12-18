@@ -30,10 +30,10 @@ const PAGES = [
   "/contact",
 ];
 
-// What the PDP must say (owner-confirmed, roadmap Phase 1 and ADR-009).
+// What the PDP must say (owner-confirmed 2026-12-17, ADR-013).
 const PDP_OFFER = HOLIDAY
   ? ["$39.99", "$49.99", "$69.99", "$79.99", "Holiday Sale", "Save $10", "Free US shipping · Ships within 2 business days"]
-  : ["$39.99", "$49.99", "$79.98", "$99.98", "+ $6.99 shipping", "Free shipping"];
+  : ["$39.99", "$49.99", "$69.99", "$99.98", "MSRP", "2-Pack", "+ $6.99 shipping", "Free shipping"];
 
 const PDP_REQUIRED = [
   ...PDP_OFFER,

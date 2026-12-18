@@ -22,6 +22,13 @@ vi.mock("@/supabase/client", () => ({
   },
 }));
 
+// The Admin API inventory sync is exercised in lib/inventory; here only that
+// the webhook calls it, with what, and once per order.
+const packSync = vi.fn<(...args: unknown[]) => Promise<{ status: string }>>(async () => ({ status: "synced" }));
+vi.mock("@/lib/inventory/packSync", () => ({
+  syncPackInventoryForOrder: (...args: unknown[]) => packSync(...args),
+}));
+
 import { POST } from "./route";
 
 const SECRET = "test-secret";
@@ -39,7 +46,7 @@ function order(overrides: Record<string, unknown> = {}) {
     total_discounts: "0.00",
     current_subtotal_price: "39.99",
     total_shipping_price_set: { shop_money: { amount: "5.99" } },
-    line_items: [{ quantity: 1 }],
+    line_items: [{ quantity: 1, sku: "LTS-OG-SLV" }],
     discount_codes: [],
     customer: { first_name: "Sam", last_name: "Shopper", tags: "" },
     note_attributes: [
@@ -60,9 +67,44 @@ async function deliver(body: unknown) {
 beforeEach(() => {
   captures.length = 0;
   identifies.length = 0;
+  packSync.mockClear();
   seen.clear();
   process.env.SHOPIFY_WEBHOOK_SECRET = SECRET;
   process.env.NEXT_PUBLIC_POSTHOG_TOKEN = "phc_test";
+});
+
+describe("2-Pack variant (ADR-013)", () => {
+  it("counts a 2-Pack as two units, names the offer and carries the SKU", async () => {
+    await deliver(
+      order({
+        line_items: [{ quantity: 1, sku: "LTS-OG-SLV-2" }],
+        current_subtotal_price: "69.99",
+        total_price: "69.99",
+        total_shipping_price_set: { shop_money: { amount: "0.00" } },
+      })
+    );
+    expect(captures[0].properties).toMatchObject({
+      item_count: 2,
+      offer_selected: "two_pack",
+      skus: ["LTS-OG-SLV-2"],
+      shipping_amount: 0,
+    });
+  });
+
+  it("syncs pack inventory once per order, not on a redelivery", async () => {
+    const twoPack = order({ line_items: [{ quantity: 1, sku: "LTS-OG-SLV-2" }] });
+    await deliver(twoPack);
+    await deliver(twoPack);
+    expect(packSync).toHaveBeenCalledTimes(1);
+    expect(packSync).toHaveBeenCalledWith("9001", [{ sku: "LTS-OG-SLV-2", quantity: 1 }]);
+  });
+
+  it("still acknowledges the order when the inventory sync throws", async () => {
+    packSync.mockRejectedValueOnce(new Error("admin down"));
+    const res = await deliver(order());
+    expect(res.status).toBe(200);
+    expect(captures).toHaveLength(1);
+  });
 });
 
 describe("purchase event", () => {
@@ -131,8 +173,8 @@ describe("purchase event", () => {
     expect(captures[0].properties).toMatchObject({ visitor_linked: false, $process_person_profile: false });
   });
 
-  it("two units are the two-pack", async () => {
-    await deliver(order({ line_items: [{ quantity: 2 }], current_subtotal_price: "79.98", total_shipping_price_set: { shop_money: { amount: "0.00" } } }));
-    expect(captures[0].properties).toMatchObject({ offer_selected: "two_pack", item_count: 2, shipping_amount: 0 });
+  it("two Singles are two units but not the 2-Pack offer (ADR-013)", async () => {
+    await deliver(order({ line_items: [{ quantity: 2, sku: "LTS-OG-SLV" }], current_subtotal_price: "79.98", total_shipping_price_set: { shop_money: { amount: "0.00" } } }));
+    expect(captures[0].properties).toMatchObject({ offer_selected: "custom_qty", item_count: 2, shipping_amount: 0, skus: ["LTS-OG-SLV"] });
   });
 });

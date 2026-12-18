@@ -12,20 +12,14 @@ import {
   useCheckoutUrl,
   useCapReached,
 } from "@/lib/cart/store";
+import { useCartShipping } from "@/lib/cart/useCartShipping";
 import { useIsCartOpen, useCartUIActions } from "@/lib/ui/store";
 import { TrustBadges } from "@/components/cart/TrustBadges";
 import { track, EVENTS } from "@/lib/analytics/events";
 import { trackCheckoutHandoff } from "@/lib/analytics/checkout";
 import { buildCheckoutHref } from "@/lib/cart/checkoutHref";
-import { getDisplayShipping, formatDisplayShipping } from "@/lib/shipping";
-import { getAnchorLinePrice, getAnchorLabel, getCampaignDiscount } from "@/lib/cart/pricing";
-import { useCampaign } from "@/lib/campaign/CampaignProvider";
 import MsrpPrice from "@/components/primitives/MsrpPrice";
 import ShippingUnlockMeter from "@/components/product/ShippingUnlockMeter";
-
-// Silver (LTS-OG-SLV) Shopify variant GID — the only physical SKU. The unlock
-// meter bumps this line to two units, which trips free shipping.
-const SILVER_VARIANT_ID = "gid://shopify/ProductVariant/45098118316239";
 
 export default function CartDrawer() {
   const isOpen = useIsCartOpen();
@@ -34,20 +28,12 @@ export default function CartDrawer() {
   const itemCount = useItemCount();
   const subtotal = useSubtotal();
   const checkoutUrl = useCheckoutUrl();
-  const campaign = useCampaign();
-  const { removeItem, updateQty } = useCartActions();
+  const { removeItem } = useCartActions();
   const capReached = useCapReached();
 
-  // Display-only mirror of the shipping the Shopify Function will charge.
-  const shippingCost = getDisplayShipping(itemCount); // number | null
-  const shippingDisplay = formatDisplayShipping(shippingCost);
-  const shippingCalcPending = shippingCost === null;
-  const displayTotal = subtotal + (shippingCost ?? 0);
-  // Tapping the surcharge unlock meter bumps the single Silver line to two.
-  const unlockFreeShipping = () => {
-    const line = items.find((l) => l.variantId === SILVER_VARIANT_ID) ?? items[0];
-    if (line) updateQty(line.id, 2);
-  };
+  // Display-only mirror of the shipping Shopify will charge (free at $50+),
+  // and the switch-to-2-Pack nudge under it.
+  const { shippingDisplay, shippingCalcPending, displayTotal, nudge } = useCartShipping();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -257,15 +243,12 @@ export default function CartDrawer() {
                           className="font-label font-bold text-accent-cyan"
                           style={{ fontSize: "16px" }}
                         >
-                          <MsrpPrice price={line.lineTotal} msrp={getAnchorLinePrice(line.qty)} anchorLabel={getAnchorLabel(line.qty)} msrpClassName="font-normal text-text-muted text-[0.85em]" />
-{campaign && getCampaignDiscount(line.qty) > 0 && line.lineTotal < getAnchorLinePrice(line.qty) && (
-  <span className="block font-label font-normal uppercase tracking-wider text-text-secondary text-[10.5px] mt-0.5">{campaign.saleName}</span>
-)}
+                          <MsrpPrice price={line.lineTotal} msrp={line.msrp * line.qty} msrpClassName="font-normal text-text-muted text-[0.85em]" />
                         </span>
                         {/* Remove */}
                         <button
                           onClick={() => {
-                            track(EVENTS.cart_remove_item, { variant: "silver", quantity: line.qty });
+                            track(EVENTS.cart_remove_item, { variant: "silver", sku: line.sku, quantity: line.qty * line.units });
                             removeItem(line.id);
                           }}
                           aria-label={`Remove ${line.title} from cart`}
@@ -317,9 +300,8 @@ export default function CartDrawer() {
                 </span>
               </div>
 
-              {/* Surcharge single-unit: tap to bump to the free-shipping two-pack */}
-              {/* Nothing to unlock while a campaign ships every order free. */}
-{!campaign?.pricing.freeShippingAll && <ShippingUnlockMeter itemCount={itemCount} onUnlock={unlockFreeShipping} />}
+              {/* Under $50: tap to switch the Single to the free-shipping 2-Pack */}
+              <ShippingUnlockMeter nudge={nudge} />
 
               {/* Total */}
               <div
@@ -354,7 +336,7 @@ export default function CartDrawer() {
                 disabled={!checkoutUrl}
               onClick={() => {
                 if (checkoutUrl) {
-                  trackCheckoutHandoff("drawer", subtotal, itemCount, items.map((i) => ({ variantId: i.variantId, quantity: i.qty })));
+                  trackCheckoutHandoff("drawer", subtotal, items.map((i) => ({ variantId: i.variantId, sku: i.sku, quantity: i.qty })));
                   window.location.href = buildCheckoutHref(checkoutUrl);
                 }
               }}

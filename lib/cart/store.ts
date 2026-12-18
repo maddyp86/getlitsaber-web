@@ -22,7 +22,8 @@ import { getCartAnalyticsId } from "@/lib/analytics/identify";
 import { shippingAttributeValue } from "@/lib/shipping";
 import { getChannelAttribution } from "@/lib/analytics/channel";
 import { isInternalBrowser } from "@/lib/analytics/attribution";
-import { getLinePrice, getDisplayUnitPrice, clampTotalToFloor, isBelowFloor, MAX_QTY, BASE_UNIT_PRICE } from "@/lib/cart/pricing";
+import { getLinePrice, clampTotalToFloor, isBelowFloor, maxPacksPerLine } from "@/lib/cart/pricing";
+import { PACKS, SINGLE_SKU, packForSku } from "@/lib/cart/catalog";
 import { track, EVENTS } from "@/lib/analytics/events";
 import { mediaUrl } from "@/lib/media";
 import { shopifyFetch } from "@/lib/shopify/client";
@@ -35,13 +36,19 @@ import type { ShopifyCart, ShopifyCartResponse, AttributeInput } from "@/lib/sho
 export type CartLine = {
   id: string;           // Shopify cart line GID
   variantId: string;    // Shopify variant GID
-  qty: number;
+  sku: string;          // LTS-OG-SLV (Single) or LTS-OG-SLV-2 (2-Pack)
+  qty: number;          // packs of this variant on the line
+  units: number;        // physical Litsabers in ONE of this pack (1 or 2)
   title: string;
-  variantTitle: string;
-  price: number;        // base unit price in dollars; for per-unit display and optimistic fallback only
+  variantTitle: string; // "Single" / "2-Pack"
+  price: number;        // regular price of one pack; for display and optimistic fallback only
+  msrp: number;         // MSRP of one pack, for the struck-through anchor
   lineTotal: number;    // Shopify-provided discounted line total; seeded optimistically, overwritten on mutation response
   image: string;
 };
+
+/** What a caller adds: a variant, how many of it, and how to show it. */
+export type CartLineInput = Omit<CartLine, "id" | "lineTotal">;
 
 export type CartState = {
   items: CartLine[];
@@ -60,7 +67,7 @@ export type CartState = {
 
 /** Outcome of buyNow: a checkout for exactly the selected units, or why not. */
 export type BuyNowResult =
-  | { status: "ready"; checkoutUrl: string; qty: number; lineTotal: number }
+  | { status: "ready"; checkoutUrl: string; qty: number; units: number; lineTotal: number }
   | { status: "failed"; reason: string };
 
 /** Outcome of addItem, so callers can track and message honestly. */
@@ -72,10 +79,12 @@ export type AddResult =
   | { status: "failed"; reason: string };
 
 type CartActions = {
-  addItem(line: Omit<CartLine, "id" | "lineTotal">): Promise<AddResult>;
-  buyNow(variantId: string, qty: number): Promise<BuyNowResult>;
+  addItem(line: CartLineInput): Promise<AddResult>;
+  buyNow(line: Pick<CartLineInput, "variantId" | "sku" | "qty" | "units">): Promise<BuyNowResult>;
   removeItem(lineId: string): Promise<void>;
   updateQty(lineId: string, qty: number): Promise<void>;
+  /** Swap a line to another variant in one mutation (the switch-to-2-Pack nudge). */
+  replaceLine(lineId: string, line: CartLineInput): Promise<void>;
   clear(): Promise<void>;
   hydrate(): Promise<void>;
 };
@@ -101,6 +110,7 @@ const CART_FRAGMENT = `
         merchandise {
           ... on ProductVariant {
             id
+            sku
           }
         }
         cost {
@@ -164,17 +174,20 @@ const CART_QUERY = `
 // Helpers
 // ---------------------------------------------------------------------------
 
-// Hard-coded for the single Silver SKU. Revisit when multi-product.
-// Line totals are Shopify's, with one guard: the storefront never displays a
-// unit price below the $39.99 floor. A sub-floor total means a Shopify
+// Lines are described from the variant's SKU (lib/cart/catalog.ts). Line
+// totals are Shopify's, with one guard: the storefront never displays a line
+// below N x its pack's regular price. A sub-floor total means a Shopify
 // discount or variant price is misconfigured, so it is shown at the floor and
 // reported (price_floor_violation) for someone to fix in Shopify.
 function transformShopifyCart(cart: ShopifyCart): CartLine[] {
   return cart.lines.edges.map(({ node }) => {
+    const sku = node.merchandise.sku || SINGLE_SKU;
+    const pack = packForSku(sku) ?? PACKS.single;
     const shopifyTotal = parseFloat(node.cost.totalAmount.amount);
-    if (isBelowFloor(shopifyTotal, node.quantity)) {
-      console.error("[cart] Shopify line total below the price floor:", node.quantity, shopifyTotal);
+    if (isBelowFloor(shopifyTotal, node.quantity, pack.sku)) {
+      console.error("[cart] Shopify line total below the price floor:", sku, node.quantity, shopifyTotal);
       track(EVENTS.price_floor_violation, {
+        sku: pack.sku,
         quantity: node.quantity,
         line_total: shopifyTotal,
         source: "shopify_cart",
@@ -183,14 +196,22 @@ function transformShopifyCart(cart: ShopifyCart): CartLine[] {
     return {
       id: node.id,
       variantId: node.merchandise.id,
+      sku: pack.sku,
       qty: node.quantity,
-      title: "Litsaber OG — Silver",
-      variantTitle: "Silver",
-      price: BASE_UNIT_PRICE,
-      lineTotal: clampTotalToFloor(shopifyTotal, node.quantity),
+      units: pack.units,
+      title: lineTitle(pack.id),
+      variantTitle: pack.title,
+      price: pack.price,
+      msrp: pack.msrp,
+      lineTotal: clampTotalToFloor(shopifyTotal, node.quantity, pack.sku),
       image: mediaUrl("product/litsaber-packaging-1.jpg"),
     };
   });
+}
+
+/** "Litsaber OG — Silver" for a Single, "Litsaber OG — Silver 2-Pack" for a 2-Pack. */
+export function lineTitle(packId: keyof typeof PACKS): string {
+  return packId === "two_pack" ? "Litsaber OG — Silver 2-Pack" : "Litsaber OG — Silver";
 }
 
 // cartAttributesUpdate takes the cart's whole attribute set, so a refresh
@@ -216,8 +237,15 @@ function shopifyEnvPresent(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN);
 }
 
-function fulfillmentSku(qty: number): string {
-  return qty <= 1 ? "LTS-OG-SLV" : `LTS-OG-SLV-${qty}`;
+// `_fulfillment_sku` names the box by the physical units in it: LTS-OG-SLV
+// for one, LTS-OG-SLV-<n> for n. A 2-Pack line of 1 is LTS-OG-SLV-2, the
+// same as the 2-Pack's own SKU.
+export function fulfillmentSku(units: number): string {
+  return units <= 1 ? "LTS-OG-SLV" : `LTS-OG-SLV-${units}`;
+}
+
+function lineAttributes(qty: number, units: number): AttributeInput[] {
+  return [{ key: "_fulfillment_sku", value: fulfillmentSku(qty * units) }];
 }
 
 // Attribution attributes the orders webhook reads back off the order (who the
@@ -249,9 +277,9 @@ function buildCartAttributes(): AttributeInput[] {
   }
 
   // Shipping stamp. Underscore-prefixed so it is suppressed from the checkout
-  // UI while visible to the Function and the Order API. The delivery Function
-  // charges a single unit the Standard rate only when this reads "surcharge" (anything else
-  // ships free), so every cart carries it now that the A/B has ended.
+  // UI while visible to the Function and the Order API. "threshold" leaves the
+  // shipping-surcharge-gate Function hiding nothing, so Shopify's own rate
+  // conditions (free at $50+) decide (lib/shipping.ts).
   attributes.push({ key: "_shipping_variant", value: shippingAttributeValue() });
 
   return attributes;
@@ -275,7 +303,8 @@ export const useCartStore = create<CartStore>()(
         // Compute clamped quantities before touching state.
         const existingLine = get().items.find((i) => i.variantId === line.variantId);
         const existingQty = existingLine?.qty ?? 0;
-        const resultQty = Math.min(existingQty + line.qty, MAX_QTY);
+        const lineCap = maxPacksPerLine(line.units);
+        const resultQty = Math.min(existingQty + line.qty, lineCap);
         const effectiveAddQty = resultQty - existingQty;
         const clamped = resultQty < existingQty + line.qty;
 
@@ -298,7 +327,7 @@ export const useCartStore = create<CartStore>()(
             return {
               items: state.items.map((i) =>
                 i.variantId === line.variantId
-                  ? { ...i, qty: resultQty, lineTotal: getLinePrice(resultQty, line.price) }
+                  ? { ...i, qty: resultQty, lineTotal: getLinePrice(resultQty, i.price) }
                   : i
               ),
               capReached: clamped,
@@ -311,7 +340,7 @@ export const useCartStore = create<CartStore>()(
         });
 
         const lines = (qty: number) => [
-          { merchandiseId: line.variantId, quantity: qty, attributes: [{ key: "_fulfillment_sku", value: fulfillmentSku(qty) }] },
+          { merchandiseId: line.variantId, quantity: qty, attributes: lineAttributes(qty, line.units) },
         ];
 
         async function createCart(): Promise<void> {
@@ -352,7 +381,7 @@ export const useCartStore = create<CartStore>()(
             // Variant already in cart — set to the absolute clamped total (idempotent on retry).
             const data = await shopifyFetch<ShopifyCartResponse>(CART_LINES_UPDATE, {
               cartId,
-              lines: [{ id: existingLine.id, quantity: resultQty, attributes: [{ key: "_fulfillment_sku", value: fulfillmentSku(resultQty) }] }],
+              lines: [{ id: existingLine.id, quantity: resultQty, attributes: lineAttributes(resultQty, line.units) }],
             });
             set({
               items: transformShopifyCart(data.cartLinesUpdate!.cart),
@@ -396,8 +425,8 @@ export const useCartStore = create<CartStore>()(
             }
           }
           const added = get().items.find((i) => i.variantId === line.variantId);
-          const unitPrice = added && added.qty > 0 ? added.lineTotal / added.qty : getDisplayUnitPrice(line.price);
-          return { status: "added", quantity: effectiveAddQty, value: Math.round(unitPrice * effectiveAddQty * 100) / 100 };
+          const packPrice = added && added.qty > 0 ? added.lineTotal / added.qty : line.price;
+          return { status: "added", quantity: effectiveAddQty, value: Math.round(packPrice * effectiveAddQty * 100) / 100 };
         } catch (err) {
           console.error("[cart] addItem failed:", err);
           set({ items: prevItems, capReached: prevCapReached, pendingCartCreate: null });
@@ -410,15 +439,15 @@ export const useCartStore = create<CartStore>()(
       // one-off Shopify cart (same attribution and shipping stamp) and never
       // touches the persisted cart: adding to that cart sent a shopper who
       // picked Single, with one already in their cart, to checkout with two.
-      async buyNow(variantId, qty) {
-        const clampedQty = Math.min(Math.max(1, Math.round(qty)), MAX_QTY);
+      async buyNow({ variantId, qty, units }) {
+        const clampedQty = Math.min(Math.max(1, Math.round(qty)), maxPacksPerLine(units));
         try {
           const data = await shopifyFetch<ShopifyCartResponse>(CART_CREATE, {
             lines: [
               {
                 merchandiseId: variantId,
                 quantity: clampedQty,
-                attributes: [{ key: "_fulfillment_sku", value: fulfillmentSku(clampedQty) }],
+                attributes: lineAttributes(clampedQty, units),
               },
             ],
             attributes: buildCartAttributes(),
@@ -430,6 +459,7 @@ export const useCartStore = create<CartStore>()(
             status: "ready",
             checkoutUrl: cart.checkoutUrl,
             qty: lines.reduce((acc, l) => acc + l.qty, 0),
+            units: lines.reduce((acc, l) => acc + l.qty * l.units, 0),
             lineTotal: lines.reduce((acc, l) => acc + l.lineTotal, 0),
           };
         } catch (err) {
@@ -471,9 +501,11 @@ export const useCartStore = create<CartStore>()(
           return get().removeItem(lineId);
         }
 
-        const clampedQty = Math.min(qty, MAX_QTY);
         const { cartId, items } = get();
-        const originalQty = items.find((i) => i.id === lineId)?.qty ?? clampedQty;
+        const current = items.find((i) => i.id === lineId);
+        const units = current?.units ?? 1;
+        const clampedQty = Math.min(qty, maxPacksPerLine(units));
+        const originalQty = current?.qty ?? clampedQty;
 
         // Optimistic update — lineTotal reseeded from local pricing; overwritten on Shopify response.
         set((state) => ({
@@ -487,7 +519,7 @@ export const useCartStore = create<CartStore>()(
         try {
           const data = await shopifyFetch<ShopifyCartResponse>(CART_LINES_UPDATE, {
             cartId,
-            lines: [{ id: lineId, quantity: clampedQty, attributes: [{ key: "_fulfillment_sku", value: fulfillmentSku(clampedQty) }] }],
+            lines: [{ id: lineId, quantity: clampedQty, attributes: lineAttributes(clampedQty, units) }],
           });
           set({
             items: transformShopifyCart(data.cartLinesUpdate!.cart),
@@ -501,6 +533,36 @@ export const useCartStore = create<CartStore>()(
               i.id === lineId ? { ...i, qty: originalQty } : i
             ),
           }));
+        }
+      },
+
+      async replaceLine(lineId, line) {
+        const { cartId, items } = get();
+        const qty = Math.min(Math.max(1, line.qty), maxPacksPerLine(line.units));
+
+        // Optimistic: the new line takes the old one's place.
+        set((state) => ({
+          items: state.items.map((i) =>
+            i.id === lineId ? { ...line, id: lineId, qty, lineTotal: getLinePrice(qty, line.price) } : i
+          ),
+        }));
+
+        if (!cartId) return;
+
+        try {
+          // cartLinesUpdate can change a line's merchandise, so the swap is one
+          // mutation and the cart is never briefly empty or doubled.
+          const data = await shopifyFetch<ShopifyCartResponse>(CART_LINES_UPDATE, {
+            cartId,
+            lines: [{ id: lineId, merchandiseId: line.variantId, quantity: qty, attributes: lineAttributes(qty, line.units) }],
+          });
+          set({
+            items: transformShopifyCart(data.cartLinesUpdate!.cart),
+            checkoutUrl: data.cartLinesUpdate!.cart.checkoutUrl,
+          });
+        } catch (err) {
+          console.error("[cart] replaceLine failed:", err);
+          set({ items });
         }
       },
 
@@ -543,11 +605,10 @@ export const useCartStore = create<CartStore>()(
           }
           set({ items: transformShopifyCart(cart), checkoutUrl: cart.checkoutUrl });
 
-          // Carts created during the shipping A/B may carry "control" (or no
-          // stamp), which the delivery Function ships free. Re-stamp them so
-          // checkout matches the shipping the UI now shows for every cart.
-          // The stamp itself must stay: the shipping-surcharge-gate Function
-          // only charges the single-unit Standard rate when it reads "surcharge".
+          // Carts stamped under an older rule ("surcharge", "control", a
+          // campaign value) are re-stamped to the current one. "surcharge" in
+          // particular must go: the old delivery Function would hide the free
+          // rate on a cart holding one 2-Pack.
           const needsShippingRestamp =
             cart.attributes?.find((a) => a.key === "_shipping_variant")?.value !==
             shippingAttributeValue();
@@ -600,8 +661,14 @@ export function useCartId(): string | null {
   return useCartStore((s) => s.cartId);
 }
 
+/** Packs in the cart (a 2-Pack counts once): the cart badge. */
 export function useItemCount(): number {
   return useCartStore((s) => s.items.reduce((acc, i) => acc + i.qty, 0));
+}
+
+/** Physical Litsabers in the cart (a 2-Pack counts two): analytics and the cap. */
+export function useUnitCount(): number {
+  return useCartStore((s) => s.items.reduce((acc, i) => acc + i.qty * i.units, 0));
 }
 
 export function useSubtotal(): number {
@@ -620,13 +687,14 @@ export function useCartLineTotal(lineId: string): number {
   });
 }
 
-export function useCartActions(): Pick<CartActions, "addItem" | "buyNow" | "removeItem" | "updateQty" | "clear"> {
+export function useCartActions(): Pick<CartActions, "addItem" | "buyNow" | "removeItem" | "updateQty" | "replaceLine" | "clear"> {
   const addItem = useCartStore((s) => s.addItem);
   const buyNow = useCartStore((s) => s.buyNow);
   const removeItem = useCartStore((s) => s.removeItem);
   const updateQty = useCartStore((s) => s.updateQty);
+  const replaceLine = useCartStore((s) => s.replaceLine);
   const clear = useCartStore((s) => s.clear);
-  return { addItem, buyNow, removeItem, updateQty, clear };
+  return { addItem, buyNow, removeItem, updateQty, replaceLine, clear };
 }
 
 export function useCartHydrate(): () => Promise<void> {

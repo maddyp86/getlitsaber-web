@@ -15,13 +15,9 @@ export const HOLIDAY_2026: Campaign = {
   end: "2026-12-18T00:00:00-08:00",
   href: "/shop/litsaber-og",
   pricing: {
-    // Two Pack: 2 x $39.99 = $79.98, less $9.99 = $69.99. Mirrors the Shopify
-    // automatic discount "Holiday Sale"; the two must change together.
-    multiUnitDiscount: 9.99,
-    // Shown saving. One cent over the charged discount, so the Two Pack is
-    // struck from $79.99 and both offers read "Save $10" (Matt, 2026-11-22).
-    // Shopify's checkout shows the true original, $79.98.
-    multiUnitSaving: 10,
+    // The "$9.99 off 2+" quantity discount that mirrored the Shopify automatic
+    // discount "Holiday Sale" was removed with the 2-Pack variant (ADR-013).
+    // The campaign ended Dec 17, 11:59pm Pacific.
     freeShippingAll: true,
     shippingAttribute: "holiday-free",
   },

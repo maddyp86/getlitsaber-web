@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { getProductByHandle } from "@/lib/shopify/queries";
-import { BASE_UNIT_PRICE, MSRP_UNIT_PRICE, getDisplayUnitPrice } from "@/lib/cart/pricing";
+import { getLitsaberOffers } from "@/lib/shopify/queries";
 import ProductDisplay from "@/components/product/ProductDisplay";
 import ComparisonTable from "@/components/product/ComparisonTable";
 import SeeItWork from "@/components/product/SeeItWork";
@@ -10,7 +9,7 @@ import { REVIEWS_ENABLED } from "@/lib/reviews";
 import { getActiveCampaign } from "@/lib/campaign/getActiveCampaign";
 
 const PDP_DESCRIPTION =
-  "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. Free shipping on 2+.";
+  "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. 2-Pack $69.99, MSRP $99.98, ships free.";
 
 // The description names the shipping offer, which a campaign changes
 // (lib/campaign), so metadata is resolved per request.
@@ -28,43 +27,39 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const SILVER_SKU = "LTS-OG-SLV";
-const shopifyConfigured = Boolean(process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN);
-
 export default async function PDPPage() {
   const campaign = await getActiveCampaign();
-  const product = await getProductByHandle("litsaber-og");
-  const silverVariant = product?.variants.edges
-    .map((e) => e.node)
-    .find((v) => v.sku === SILVER_SKU) ?? null;
-  const available = shopifyConfigured ? silverVariant?.availableForSale === true : true;
+  const { product, offers } = await getLitsaberOffers();
   const numericProductId = product?.id?.split("/").pop() ?? "";
-  const basePrice = silverVariant?.price?.amount
-    ? parseFloat(silverVariant.price.amount)
-    : BASE_UNIT_PRICE;
 
-  // Product structured data. Price is the floor-guarded live Shopify price, so
-  // search results can never advertise less than $39.99.
+  // Product structured data: one Offer per pack, at the floor-guarded live
+  // Shopify price, with MSRP as the list price. Search results can never
+  // advertise a pack below its regular price. Only packs that are their own
+  // Shopify variant are listed: before the 2-Pack variant exists, the 2-Pack
+  // card is two Singles (lineQty 2) and is not a separate offer.
+  const listedOffers = offers.filter((offer) => offer.lineQty === 1);
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: "Litsaber OG",
     description: campaign?.copy.pdpDescription ?? PDP_DESCRIPTION,
-    sku: SILVER_SKU,
+    sku: offers[0].sku,
     brand: { "@type": "Brand", name: "Litsaber" },
-    offers: {
+    offers: listedOffers.map((offer) => ({
       "@type": "Offer",
+      name: offer.id === "two_pack" ? "Litsaber OG 2-Pack" : "Litsaber OG",
+      sku: offer.sku,
       url: "https://getlitsaber.com/shop/litsaber-og",
       priceCurrency: "USD",
-      price: getDisplayUnitPrice(basePrice).toFixed(2),
-      availability: available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      price: offer.price.toFixed(2),
+      availability: offer.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       priceSpecification: {
         "@type": "UnitPriceSpecification",
         priceType: "https://schema.org/ListPrice",
-        price: MSRP_UNIT_PRICE.toFixed(2),
+        price: offer.msrp.toFixed(2),
         priceCurrency: "USD",
       },
-    },
+    })),
   };
 
   return (
@@ -74,12 +69,7 @@ export default async function PDPPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
       <div className="mx-auto w-full justify-center max-w-content pt-xl px-content pb-xl">
-        <ProductDisplay
-          variantId={silverVariant?.id ?? ""}
-          available={available}
-          surface="pdp"
-          basePrice={basePrice}
-        />
+        <ProductDisplay offers={offers} surface="pdp" />
       </div>
 
       {/* Divider aligned to content edge */}

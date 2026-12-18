@@ -2,6 +2,7 @@
 
 import { whenPosthogReady } from "./posthogClient";
 import type { OfferId } from "@/lib/cart/offers";
+import type { PackId } from "@/lib/cart/catalog";
 
 // ---------------------------------------------------------------------------
 // Event name → payload type map (locked snake_case names)
@@ -16,23 +17,27 @@ type FunnelEvents = {
   product_viewed: { surface: "pdp" | "homepage_buy" };
   // The PDP "Three modes" section (mode clips) came into view, once per page.
   pdp_modes_viewed: Record<string, never>;
-  // Fires when the shopper picks an offer card or steps the quantity on the
-  // product page. `offer` is derived from quantity (lib/cart/offers.ts), the
-  // same rule the orders webhook uses for `offer_selected` on purchase.
+  // Fires when the shopper picks an offer card on the product page. `offer`
+  // is the pack (ADR-013); `sku` is the variant it adds (LTS-OG-SLV or
+  // LTS-OG-SLV-2); `quantity` is physical units in the pack.
   product_offer_selected: {
-    offer: OfferId;
+    offer: PackId;
+    sku: string;
     quantity: number;
     line_price: number;
     surface: "pdp" | "homepage_buy";
   };
-  // `tier_price` keeps its name for insight continuity; since ADR-009 it is
-  // simply the line price (unit price x quantity).
+  // `tier_price` keeps its name for insight continuity: the price of what was
+  // added. `quantity` is physical units (a 2-Pack is 2); `packs` how many of
+  // the pack; `sku` the variant, so Single vs 2-Pack conversion is measurable.
   cart_add_to_cart: {
     variant: "silver";
+    sku: string;
+    offer: PackId;
+    packs: number;
     quantity: number;
     tier_price: number;
     unit_price: number;
-    offer: OfferId;
     source: AddSource;
   };
   cta_clicked: {
@@ -40,12 +45,14 @@ type FunnelEvents = {
   };
   cart_add_failed: {
     variant: "silver";
+    sku: string;
     quantity: number;
     source: AddSource | "buy_now";
     reason: string;
   };
   buy_now_clicked: {
     variant: "silver";
+    sku: string;
     quantity: number;
     tier_price: number;
     offer: OfferId;
@@ -56,23 +63,29 @@ type FunnelEvents = {
     route: "buy_now" | "cart";
     source: "drawer" | "cart_page" | "buy_now";
     offer_selected: OfferId;
+    /** Physical units handed off (a 2-Pack counts two). */
     item_count: number;
+    /** Distinct variant SKUs handed off. */
+    skus: string[];
     cart_value: number;
-    /** Estimated shipping for these units: 6.99 for one, 0 for two or more. */
+    /** Estimated shipping: the Standard rate under $50, 0 at $50 or more. */
     shipping_amount: number;
     has_promo_code: boolean;
   };
   cart_remove_item: {
     variant: "silver";
+    sku: string;
+    /** Physical units removed. */
     quantity: number;
   };
   promo_code_captured: {
     code: string;
   };
-  // Shopify returned a cart line priced below $39.99 a unit (an automatic
-  // discount or variant price is misconfigured). The storefront displays the
-  // floor instead; this event is the alarm that the Shopify config needs fixing.
+  // Shopify returned a cart line below N x its pack's regular price (an
+  // automatic discount or variant price is misconfigured). The storefront
+  // displays the floor instead; this event is the alarm to fix Shopify.
   price_floor_violation: {
+    sku: string;
     quantity: number;
     line_total: number;
     source: "shopify_cart";

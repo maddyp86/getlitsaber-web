@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { trackWhenReady, EVENTS } from "@/lib/analytics/events";
-import { PRODUCT_TITLE, PRODUCT_SUBTITLE, SPEC_PILLS, OFFERS } from "./productdisplay.content";
+import { PRODUCT_TITLE, PRODUCT_SUBTITLE, SPEC_PILLS } from "./productdisplay.content";
 import { quoteOffer } from "@/lib/cart/offers";
-import { getDisplayUnitPrice, formatAmountShort } from "@/lib/cart/pricing";
+import { PACK_ORDER, type PackId, type PackOffer } from "@/lib/cart/catalog";
 import { viewContent, whenMetaPixelReady } from "@/lib/metaPixel";
 import MsrpPrice from "@/components/primitives/MsrpPrice";
 import { useCampaign } from "@/lib/campaign/CampaignProvider";
@@ -17,35 +17,43 @@ import StickyBuyBar from "./StickyBuyBar";
 import DescriptionSection from "./DescriptionSection";
 import ProductAccordion, { ACCORDION_OPEN_EVENT } from "./ProductAccordion";
 
-const OFFER_STORAGE_KEY = "litsaber_offer_qty";
+const OFFER_STORAGE_KEY = "litsaber_offer_pack";
 
 interface ProductDisplayProps {
-  variantId: string;
-  available: boolean;
+  /** Single and 2-Pack, resolved against Shopify (lib/cart/catalog.ts). */
+  offers: PackOffer[];
   surface: "homepage_buy" | "pdp";
-  basePrice?: number;
 }
 
-export default function ProductDisplay({ variantId, available, surface, basePrice }: ProductDisplayProps) {
+function isPackId(value: string | null): value is PackId {
+  return value !== null && (PACK_ORDER as readonly string[]).includes(value);
+}
+
+export default function ProductDisplay({ offers, surface }: ProductDisplayProps) {
   const campaign = useCampaign();
   const [activeThumb, setActiveThumb] = useState(0);
   const [activeStyle, setActiveStyle] = useState<"silver" | "gold">("silver");
-  const [selectedQty, setSelectedQty] = useState(1);
+  const [selectedPack, setSelectedPack] = useState<PackId>("single");
+  const available = offers.some((o) => o.available);
+  const single = offers.find((o) => o.id === "single") ?? offers[0];
+  // The selected pack, or the first one that can be sold.
+  const selectedOffer =
+    offers.find((o) => o.id === selectedPack && o.available) ?? offers.find((o) => o.available) ?? single;
 
-  // The selected offer survives a trip to checkout and back (same tab), so a
-  // shopper who backs out of checkout sees the offer they picked.
+  // The selected pack survives a trip to checkout and back (same tab), so a
+  // shopper who backs out of checkout sees the pack they picked.
   useEffect(() => {
     try {
-      const saved = Number(sessionStorage.getItem(OFFER_STORAGE_KEY));
-      if (OFFERS.some((o) => o.qty === saved)) setSelectedQty(saved);
+      const saved = sessionStorage.getItem(OFFER_STORAGE_KEY);
+      if (isPackId(saved)) setSelectedPack(saved);
     } catch {
       // Storage unavailable: start on the default offer.
     }
   }, []);
-  function selectQty(qty: number) {
-    setSelectedQty(qty);
+  function selectPack(pack: PackId) {
+    setSelectedPack(pack);
     try {
-      sessionStorage.setItem(OFFER_STORAGE_KEY, String(qty));
+      sessionStorage.setItem(OFFER_STORAGE_KEY, pack);
     } catch {
       // Storage unavailable: the selection still works for this page.
     }
@@ -55,16 +63,17 @@ export default function ProductDisplay({ variantId, available, surface, basePric
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Meta ViewContent: the product page only (the homepage buy section is the
-  // same component, but not a product page view), once per page load, at
-  // the live unit price. Queued until the pixel snippet has run.
+  // same component, but not a product page view), once per page load, for
+  // the Single (the default pack) at its live price. Queued until the pixel
+  // snippet has run.
   const viewContentFired = useRef(false);
   useEffect(() => {
-    if (surface !== "pdp" || !variantId || viewContentFired.current) return;
+    if (surface !== "pdp" || !single.variantId || viewContentFired.current) return;
     viewContentFired.current = true;
     whenMetaPixelReady(() => {
-      viewContent({ variantId, value: getDisplayUnitPrice(basePrice) });
+      viewContent({ variantId: single.variantId, sku: single.sku, value: single.price });
     });
-  }, [surface, variantId, basePrice]);
+  }, [surface, single.variantId, single.sku, single.price]);
 
   useEffect(() => {
     if (productViewedFired.current) return;
@@ -96,7 +105,7 @@ export default function ProductDisplay({ variantId, available, surface, basePric
     return () => observer.disconnect();
   }, [surface]);
 
-  const quote = quoteOffer(selectedQty, basePrice);
+  const quote = quoteOffer(selectedOffer);
 
   return (
     <div ref={rootRef} className="w-full flex flex-col lg:flex-row items-start justify-center gap-6 lg:gap-[50px]">
@@ -151,23 +160,13 @@ export default function ProductDisplay({ variantId, available, surface, basePric
               </div>
             )}
             <p data-testid="pdp-price" className="flex items-center flex-wrap gap-x-4 gap-y-1">
+              {/* Regular prices, anchored on MSRP. No saving tag (ADR-013). */}
               <MsrpPrice
                 price={quote.price}
                 msrp={quote.msrp}
-                anchorLabel={quote.anchorLabel}
                 msrpClassName="font-label text-[20px] text-text-muted"
                 priceClassName="font-label font-bold text-h3 text-text-primary [text-shadow:0_0_10px_theme(colors.cta.DEFAULT)]"
               />
-              {/* The saving, stated once on the page and computed from the
-                  selected offer's two prices. */}
-              {campaign && quote.msrp > quote.price && (
-                <span
-                  data-testid="pdp-save-tag"
-                  className="font-label font-bold text-[13px] leading-none tracking-[1.5px] uppercase text-holiday-sale-ink bg-holiday-sale-accent rounded-sm px-[10px] py-2"
-                >
-                  Save {formatAmountShort(quote.msrp - quote.price)}
-                </span>
-              )}
             </p>
           </div>
 
@@ -204,12 +203,10 @@ export default function ProductDisplay({ variantId, available, surface, basePric
           ) : (
             <div className="w-full">
               <BundleAndCTA
-                qty={selectedQty}
-                onQtyChange={selectQty}
-                variantId={variantId}
-                available={available}
+                offers={offers}
+                selected={selectedOffer.id}
+                onSelect={selectPack}
                 surface={surface}
-                basePrice={basePrice}
               />
             </div>
           )}
@@ -218,12 +215,7 @@ export default function ProductDisplay({ variantId, available, surface, basePric
         </div>
 
       {surface === "pdp" && available && activeStyle === "silver" && (
-        <StickyBuyBar
-          variantId={variantId}
-          basePrice={basePrice}
-          qty={selectedQty}
-          source="pdp_sticky"
-        />
+        <StickyBuyBar offer={selectedOffer} source="pdp_sticky" />
       )}
     </div>
   );
