@@ -5,7 +5,6 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/cart/pricing";
 import { useReducedMotion } from "framer-motion";
 import SpecPill from "@/components/primitives/SpecPill";
-import HeroOffers from "./HeroOffers";
 import ResponsiveImage from "@/components/primitives/ResponsiveImage";
 import { usePlayWhenVisible } from "@/lib/usePlayWhenVisible";
 import { useNearViewportAfterLoad } from "@/lib/useNearViewportAfterLoad";
@@ -107,7 +106,6 @@ export default function HeroMobile({ className }: HeroMobileProps) {
             {CTA_SECONDARY.label}
           </Link>
         </div>
-        <HeroOffers className="mt-5" />
       </div>
 
       {/* Anchor zone — stacked flex column, black background, fixed dimensions per spec */}

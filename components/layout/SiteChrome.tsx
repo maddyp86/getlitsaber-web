@@ -16,12 +16,14 @@ export default function SiteChrome({
   suppressChrome = false,
   barPhase = null,
   barHref = "/",
+  barTone = "campaign",
 }: {
   children: React.ReactNode;
   suppressChrome?: boolean;
-  /** The campaign bar phase to show, or null for no bar (the regular site). */
+  /** The bar to show: a campaign phase, the regular free-shipping bar, or null. */
   barPhase?: BarPhase | null;
   barHref?: string;
+  barTone?: "campaign" | "regular";
 }) {
   if (suppressChrome) {
     return <main>{children}</main>;
@@ -31,7 +33,7 @@ export default function SiteChrome({
     <>
       <HydrationErrorTracker />
       {barPhase && (
-        <AnnouncementBar phaseId={barPhase.id} messages={barPhase.messages} href={barHref} />
+        <AnnouncementBar phaseId={barPhase.id} messages={barPhase.messages} href={barHref} tone={barTone} />
       )}
       <Navbar />
       {/* --announce-h is 0 unless the bar is showing (app/globals.css). */}

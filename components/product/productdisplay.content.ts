@@ -49,17 +49,13 @@ export const OFFER_COPY: Record<PackId, OfferCopy> = {
 };
 
 export const MSRP_LABEL = "MSRP";
-export const FREE_SHIPPING_LABEL = "Free shipping";
-
-/** Rendered under the CTAs, joined with " · ". An href makes that item a link. */
-// Under the offers: product plus shipping for the selected offer. Tax is
-// added at checkout, so the line says so.
-export const ESTIMATED_TOTAL_LABEL = "Est. total";
-export const ESTIMATED_TOTAL_NOTE = "before tax";
+// No shipping or estimated total on the PDP (owner call 2026-12-17): the
+// sitewide bar states free shipping on $50+ and the cart shows the charge.
 
 // PDP section showing each mode working (components/product/SeeItWork.tsx).
 export const SEE_IT_WORK_HEADING = "Three modes";
 
+/** Rendered under the CTAs, joined with " · ". An href makes that item a link. */
 export const TRUST_LINE: ReadonlyArray<{ label: string; href?: string }> = [
   { label: "SHIPS WITHIN 2 BUSINESS DAYS" },
   { label: "FREE SHIPPING ON $50+" },
