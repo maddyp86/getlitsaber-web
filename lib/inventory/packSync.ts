@@ -164,7 +164,7 @@ export interface PackSyncResult {
 
 /** Sets the 2-Pack to floor(Singles / 2) if it is not already. */
 export async function resyncTwoPack(reference = "litsaber://inventory/resync"): Promise<PackSyncResult> {
-  if (!adminConfigured()) return { status: "skipped", reason: "SHOPIFY_ADMIN_API_TOKEN not set" };
+  if (!adminConfigured()) return { status: "skipped", reason: "Shopify Admin API credentials not set" };
   const inv = await loadPackInventory();
   if (!inv) return { status: "skipped", reason: "Single variant or stocking location not found" };
   if (!inv.twoPack) return { status: "skipped", reason: "2-Pack variant not stocked at the location", singles: inv.single.available };
@@ -202,7 +202,7 @@ export async function resyncTwoPack(reference = "litsaber://inventory/resync"): 
  */
 export async function syncPackInventoryForOrder(orderId: string, lines: ReadonlyArray<SkuLine>): Promise<PackSyncResult> {
   if (!touchesPackPool(lines)) return { status: "skipped", reason: "no Litsaber lines" };
-  if (!adminConfigured()) return { status: "skipped", reason: "SHOPIFY_ADMIN_API_TOKEN not set" };
+  if (!adminConfigured()) return { status: "skipped", reason: "Shopify Admin API credentials not set" };
 
   const singles = singlesForTwoPackLines(lines);
   const reference = `litsaber://order/${orderId}`;
@@ -218,7 +218,7 @@ export async function syncPackInventoryForOrder(orderId: string, lines: Readonly
 /** After a refund that restocked 2-Packs: return their Singles, then resync. */
 export async function syncPackInventoryForRestock(refundId: string, lines: ReadonlyArray<SkuLine>): Promise<PackSyncResult> {
   if (!touchesPackPool(lines)) return { status: "skipped", reason: "no restocked Litsaber lines" };
-  if (!adminConfigured()) return { status: "skipped", reason: "SHOPIFY_ADMIN_API_TOKEN not set" };
+  if (!adminConfigured()) return { status: "skipped", reason: "Shopify Admin API credentials not set" };
 
   const singles = singlesForTwoPackLines(lines);
   const reference = `litsaber://refund/${refundId}`;

@@ -2051,6 +2051,13 @@ list it. Shipping moved to order value: $6.99 under $50, free at $50+. ADR-013.
 - **Analytics meaning shift.** `offer_selected: two_pack` used to mean "two
   Singles". It now means one 2-Pack line; two Singles are `custom_qty`. Any
   chart comparing two_pack across Dec 17 needs that footnote.
+- **No more admin tokens to copy.** Shopify stopped creating admin custom
+  apps, so there was no `shpat_` token to paste for the inventory sync. The
+  existing Dev Dashboard app (the one that ships the shipping Function) got
+  two inventory scopes instead, and `lib/shopify/admin.ts` swaps its client ID
+  and secret for a 24-hour token (client credentials grant), caches it, renews
+  it five minutes early and retries once on a 401. One app now covers checkout
+  and stock; uninstalling it would stop both.
 
 ## Open Questions (rolling)
 
