@@ -20,6 +20,8 @@ const RENEW_EARLY_MS = 5 * 60 * 1000;
 interface CachedToken {
   token: string;
   expiresAt: number;
+  /** Scopes Shopify says the token carries: what the store granted, not what the app asks for. */
+  scope?: string;
 }
 
 let cached: CachedToken | null = null;
@@ -45,6 +47,7 @@ export function resetAdminTokenCache(): void {
 
 interface TokenResponse {
   access_token?: string;
+  scope?: string;
   expires_in?: number;
   error?: string;
   error_description?: string;
@@ -64,7 +67,7 @@ async function fetchClientCredentialsToken(domain: string, id: string, secret: s
     throw new Error(`Shopify Admin token request failed: ${reason}`);
   }
   const lifetimeMs = (json.expires_in ?? 86399) * 1000;
-  return { token: json.access_token, expiresAt: Date.now() + lifetimeMs - RENEW_EARLY_MS };
+  return { token: json.access_token, expiresAt: Date.now() + lifetimeMs - RENEW_EARLY_MS, scope: json.scope };
 }
 
 async function accessToken(domain: string, forceNew = false): Promise<string> {
@@ -122,7 +125,11 @@ export async function adminFetch<T>(query: string, variables?: Record<string, un
     json = (await res.json()) as AdminResult<T>;
   }
   if (json.errors?.length) {
-    throw new Error(`Shopify Admin GraphQL errors: ${json.errors.map((e) => e.message).join("; ")}`);
+    // On a denial, name the scopes the store actually granted (names only,
+    // never the token): a scope the app asks for but the store has not
+    // approved shows up here as missing.
+    const granted = isAccessDenied(json) && cached?.scope !== undefined ? ` (token scopes: ${cached.scope || "none"})` : "";
+    throw new Error(`Shopify Admin GraphQL errors: ${json.errors.map((e) => e.message).join("; ")}${granted}`);
   }
   if (!json.data) throw new Error("Shopify Admin API returned no data");
   return json.data;

@@ -112,6 +112,15 @@ describe("client credentials", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("names the scopes the store granted when access is denied", async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ access_token: "tok", expires_in: 86399, scope: "write_products,write_delivery_customizations" }))
+      .mockResolvedValueOnce(json({ errors: [{ message: "Access denied for inventoryLevels field." }] }));
+    const err = (await adminFetch("{ inventory }").catch((e: Error) => e)) as Error;
+    expect(err.message).toContain("(token scopes: write_products,write_delivery_customizations)");
+    expect(err.message).not.toContain("tok,");
+  });
+
   it("reports a refused token request without leaking the secret", async () => {
     fetchMock.mockResolvedValueOnce(
       json({ error: "shop_not_permitted", error_description: "Client credentials cannot be performed on this shop." }, 400)
