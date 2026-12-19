@@ -48,7 +48,7 @@ export function twoPackStockFor(singlesAvailable: number): number {
 // ---------------------------------------------------------------------------
 
 interface LevelNode {
-  location: { id: string; isActive: boolean };
+  location: { id: string };
   quantities: Array<{ name: string; quantity: number }>;
 }
 
@@ -70,7 +70,7 @@ const PACK_INVENTORY_QUERY = `
           id
           inventoryLevels(first: 10) {
             nodes {
-              location { id isActive }
+              location { id }
               quantities(names: ["available"]) { name quantity }
             }
           }
@@ -115,9 +115,10 @@ async function loadPackInventory(): Promise<PackInventory | null> {
   const twoPack = data.productVariants.nodes.find((n) => n.sku === TWO_PACK_SKU) ?? null;
   if (!single) return null;
 
-  // The stocking location: the active one holding the most Singles (Litsaber
-  // HQ; the orphaned app location holds none).
-  const levels = single.inventoryItem.inventoryLevels.nodes.filter((l) => l.location.isActive);
+  // The stocking location: the one holding the most Singles (Litsaber HQ;
+  // the orphaned app location holds none). Reading whether a location is
+  // active needs read_locations, which the app does not have.
+  const levels = single.inventoryItem.inventoryLevels.nodes;
   const best = levels
     .map((l) => ({ id: l.location.id, available: availableAt([l], l.location.id) ?? 0 }))
     .sort((a, b) => b.available - a.available)[0];
