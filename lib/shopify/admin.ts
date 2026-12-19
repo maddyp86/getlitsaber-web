@@ -93,19 +93,34 @@ async function postGraphql(domain: string, token: string, query: string, variabl
   });
 }
 
+function isAccessDenied(json: AdminResult<unknown>): boolean {
+  return Boolean(json.errors?.some((e) => /access denied/i.test(e.message)));
+}
+
 export async function adminFetch<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
   const domain = storeDomain();
   if (!domain || !adminConfigured()) throw new Error("Shopify Admin API is not configured");
 
+  const usingCachedToken = Boolean(clientCredentials() && cached && cached.expiresAt > Date.now());
   let res = await postGraphql(domain, await accessToken(domain), query, variables);
   // A cached client-credentials token can be revoked early (secret rotated,
   // app reinstalled). Get a fresh one and try once more.
+  let refreshed = false;
   if (res.status === 401 && clientCredentials()) {
     res = await postGraphql(domain, await accessToken(domain, true), query, variables);
+    refreshed = true;
   }
   if (!res.ok) throw new Error(`Shopify Admin API returned HTTP ${res.status}`);
 
-  const json = (await res.json()) as AdminResult<T>;
+  let json = (await res.json()) as AdminResult<T>;
+  // A token carries the scopes granted when it was issued, so one cached from
+  // before a scope approval is denied the new scopes for up to a day. A fresh
+  // token picks the approval up; try once more with one.
+  if (isAccessDenied(json) && usingCachedToken && !refreshed) {
+    res = await postGraphql(domain, await accessToken(domain, true), query, variables);
+    if (!res.ok) throw new Error(`Shopify Admin API returned HTTP ${res.status}`);
+    json = (await res.json()) as AdminResult<T>;
+  }
   if (json.errors?.length) {
     throw new Error(`Shopify Admin GraphQL errors: ${json.errors.map((e) => e.message).join("; ")}`);
   }
