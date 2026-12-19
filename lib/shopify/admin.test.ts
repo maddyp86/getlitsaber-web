@@ -90,6 +90,28 @@ describe("client credentials", () => {
     expect(fetchMock.mock.calls[3][1].headers["X-Shopify-Access-Token"]).toBe("new");
   });
 
+  it("gets a fresh token once when a cached one is denied a scope", async () => {
+    const denied = { errors: [{ message: "Access denied for inventoryLevels field. Required access: `read_inventory` access scope." }] };
+    fetchMock
+      .mockResolvedValueOnce(json({ access_token: "before", expires_in: 86399 }))
+      .mockResolvedValueOnce(json({ data: { warm: true } }))
+      .mockResolvedValueOnce(json(denied))
+      .mockResolvedValueOnce(json({ access_token: "after", expires_in: 86399 }))
+      .mockResolvedValueOnce(json({ data: { ok: true } }));
+
+    await adminFetch("{ warm }");
+    expect(await adminFetch("{ inventory }")).toEqual({ ok: true });
+    expect(fetchMock.mock.calls[4][1].headers["X-Shopify-Access-Token"]).toBe("after");
+  });
+
+  it("does not retry an access-denied answer on a token it just fetched", async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ access_token: "fresh", expires_in: 86399 }))
+      .mockResolvedValueOnce(json({ errors: [{ message: "Access denied for inventoryLevels field." }] }));
+    await expect(adminFetch("{ inventory }")).rejects.toThrow("Access denied");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("reports a refused token request without leaking the secret", async () => {
     fetchMock.mockResolvedValueOnce(
       json({ error: "shop_not_permitted", error_description: "Client credentials cannot be performed on this shop." }, 400)
