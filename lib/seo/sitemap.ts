@@ -50,6 +50,7 @@ export const STATIC_ROUTES: readonly StaticRoute[] = [
  */
 export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   "/cart": "per-visitor, noindex",
+  "/shop/litsaber-og-v2": "product page redesign prototype, noindex",
   "/maintenance": "noindex, only served during maintenance mode",
   "/shopify-check": "temporary debug page",
   "/policies": "redirects to /policies/shipping-returns",

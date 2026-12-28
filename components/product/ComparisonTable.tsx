@@ -2,7 +2,11 @@ import Link from "next/link";
 import { COMPARISON } from "./productdisplay.content";
 
 /** Litsaber vs. a typical light-up 510 battery. Never names a competitor. */
-export default function ComparisonTable() {
+export default function ComparisonTable({
+  rows = COMPARISON.rows,
+}: {
+  rows?: ReadonlyArray<{ label: string; litsaber: string; typical: string }>;
+}) {
   return (
     <section aria-labelledby="comparison-heading" className="flex flex-col gap-6 items-center">
       <h2
@@ -33,7 +37,7 @@ export default function ComparisonTable() {
             </tr>
           </thead>
           <tbody>
-            {COMPARISON.rows.map((row) => (
+            {rows.map((row) => (
               <tr key={row.label} className="border-b border-border-divider">
                 <th
                   scope="row"

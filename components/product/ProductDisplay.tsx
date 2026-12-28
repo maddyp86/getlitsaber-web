@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { trackWhenReady, EVENTS } from "@/lib/analytics/events";
 import { PRODUCT_TITLE, PRODUCT_SUBTITLE, SPEC_PILLS } from "./productdisplay.content";
 import { quoteOffer } from "@/lib/cart/offers";
@@ -23,13 +23,25 @@ interface ProductDisplayProps {
   /** Single and 2-Pack, resolved against Shopify (lib/cart/catalog.ts). */
   offers: PackOffer[];
   surface: "homepage_buy" | "pdp";
+  /** Replaces the regular gallery (the /shop/litsaber-og-v2 prototype). */
+  gallery?: ReactNode;
+  /** Replaces the regular spec pills. */
+  pills?: readonly string[];
+  /** Replaces the description and accordion under the buy box. */
+  details?: ReactNode;
 }
 
 function isPackId(value: string | null): value is PackId {
   return value !== null && (PACK_ORDER as readonly string[]).includes(value);
 }
 
-export default function ProductDisplay({ offers, surface }: ProductDisplayProps) {
+export default function ProductDisplay({
+  offers,
+  surface,
+  gallery,
+  pills = SPEC_PILLS,
+  details,
+}: ProductDisplayProps) {
   const campaign = useCampaign();
   const [activeThumb, setActiveThumb] = useState(0);
   const [activeStyle, setActiveStyle] = useState<"silver" | "gold">("silver");
@@ -119,7 +131,7 @@ export default function ProductDisplay({ offers, surface }: ProductDisplayProps)
         style={{ gap: "20px" }}
       >
         <GalleryErrorBoundary>
-          <GalleryBlock activeThumb={activeThumb} onThumbClick={setActiveThumb} />
+          {gallery ?? <GalleryBlock activeThumb={activeThumb} onThumbClick={setActiveThumb} />}
         </GalleryErrorBoundary>
       </div>
 
@@ -174,7 +186,7 @@ export default function ProductDisplay({ offers, surface }: ProductDisplayProps)
               tapping them expecting detail, so they now open the Tech Specs
               accordion instead of being dead. */}
           <div className="grid grid-cols-3 gap-2 w-full">
-            {SPEC_PILLS.map((pill) => (
+            {pills.map((pill) => (
               <button
                 key={pill}
                 type="button"
@@ -209,8 +221,12 @@ export default function ProductDisplay({ offers, surface }: ProductDisplayProps)
               />
             </div>
           )}
-          <DescriptionSection />
-          <ProductAccordion />
+          {details ?? (
+            <>
+              <DescriptionSection />
+              <ProductAccordion />
+            </>
+          )}
         </div>
 
       {surface === "pdp" && available && activeStyle === "silver" && (

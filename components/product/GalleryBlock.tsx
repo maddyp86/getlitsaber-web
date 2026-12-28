@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { useGalleryImages } from "./useGalleryImages";
+import type { GalleryImage } from "./productdisplay.content";
 import { useSwipe } from "@/lib/useSwipe";
 import { usePinch, type PinchView } from "@/lib/usePinch";
 import { dragOrigin, DRAG_SLOP_PX, handoffView, PINCH_COMMIT_ZOOM, type ZoomOrigin } from "@/lib/zoomPan";
@@ -11,6 +12,12 @@ import { dragOrigin, DRAG_SLOP_PX, handoffView, PINCH_COMMIT_ZOOM, type ZoomOrig
 interface GalleryBlockProps {
   activeThumb: number;
   onThumbClick: (i: number) => void;
+  /** Replaces the regular gallery images. Pass a stable reference, not a new array per render. */
+  images?: GalleryImage[];
+  /** Controls above the thumbnails. At most 104px tall from lg, where the rail is a column. */
+  railHeader?: ReactNode;
+  /** When false, tapping a video thumbnail only selects the clip; the play button starts it. */
+  playOnThumbTap?: boolean;
 }
 
 type VideoState = "idle" | "loading" | "playing" | "error";
@@ -31,9 +38,16 @@ const LIGHTBOX_SIZES = "(min-width: 1000px) 1000px, 150vw";
 const ARROW_CLASS =
   "absolute top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full bg-black/50 text-white opacity-100 pointer-events-auto lg:opacity-0 lg:pointer-events-none lg:group-hover:opacity-100 lg:group-hover:pointer-events-auto lg:focus-visible:opacity-100 lg:focus-visible:pointer-events-auto transition-opacity hover:bg-black/70 z-10 touch-manipulation";
 
-export default function GalleryBlock({ activeThumb, onThumbClick }: GalleryBlockProps) {
+export default function GalleryBlock({
+  activeThumb,
+  onThumbClick,
+  images,
+  railHeader,
+  playOnThumbTap = true,
+}: GalleryBlockProps) {
   // The regular gallery, plus any campaign images (lib/campaign) while one is on.
-  const GALLERY_IMAGES = useGalleryImages();
+  const regularImages = useGalleryImages();
+  const GALLERY_IMAGES = images ?? regularImages;
   const total = GALLERY_IMAGES.length;
   const active = GALLERY_IMAGES[activeThumb] ?? GALLERY_IMAGES[0];
   const activeIsVideo = active.type === "video";
@@ -106,7 +120,7 @@ export default function GalleryBlock({ activeThumb, onThumbClick }: GalleryBlock
 
   function selectThumb(i: number) {
     const target = GALLERY_IMAGES[i];
-    if (target?.type !== "video") {
+    if (target?.type !== "video" || !playOnThumbTap) {
       onThumbClick(i);
       return;
     }
@@ -142,7 +156,7 @@ export default function GalleryBlock({ activeThumb, onThumbClick }: GalleryBlock
     );
     strip.querySelectorAll("[data-thumb]").forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [primaryReady]);
+  }, [primaryReady, GALLERY_IMAGES]);
   const thumbLoads = (i: number) => primaryReady && (seenThumbs.has(i) || i === activeThumb);
 
   // Video tiles fetch a few hundred KB each for their preview frame. Once the
@@ -204,9 +218,9 @@ export default function GalleryBlock({ activeThumb, onThumbClick }: GalleryBlock
       setDetail(null);
       onThumbClick(stillIndices[nextPos]);
     },
-    // stillIndices is derived from static content
+    // stillIndices is derived from GALLERY_IMAGES
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeThumb, onThumbClick]
+    [activeThumb, onThumbClick, GALLERY_IMAGES]
   );
 
   function openZoom(initial: Detail | null = null) {
@@ -513,9 +527,12 @@ export default function GalleryBlock({ activeThumb, onThumbClick }: GalleryBlock
 
       {/* Thumbnail strip. A video thumbnail shows a play icon, so tapping it
           selects AND plays the clip. */}
+      {railHeader && <div className="lg:absolute lg:left-0 lg:top-0 lg:w-[68px]">{railHeader}</div>}
       <div
         ref={stripRef}
-        className="flex flex-row gap-2 overflow-x-auto pb-1 lg:absolute lg:left-0 lg:inset-y-0 lg:w-[68px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0"
+        className={`flex flex-row gap-2 overflow-x-auto pb-1 lg:absolute lg:left-0 ${
+          railHeader ? "lg:top-[112px] lg:bottom-0" : "lg:inset-y-0"
+        } lg:w-[68px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0`}
         style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,255,255,0.2) transparent" }}
       >
         {GALLERY_IMAGES.map((img, i) => (
@@ -524,7 +541,7 @@ export default function GalleryBlock({ activeThumb, onThumbClick }: GalleryBlock
             type="button"
             data-thumb={i}
             onClick={() => selectThumb(i)}
-            aria-label={img.type === "video" ? `Play video: ${img.alt}` : img.alt}
+            aria-label={img.type === "video" ? `${playOnThumbTap ? "Play" : "Show"} video: ${img.alt}` : img.alt}
             aria-current={i === activeThumb ? "true" : undefined}
             className={`relative shrink-0 w-[60px] h-[60px] rounded-md overflow-hidden bg-surface-card-deep cursor-pointer transition-all duration-200 touch-manipulation ${
               i === activeThumb

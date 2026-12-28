@@ -6,7 +6,7 @@ import { ACCORDION_ITEMS } from "./accordion.content";
 // Event other product components dispatch to open a specific accordion panel
 // and scroll it into view — e.g. the spec pills linking to "Tech Specs".
 export const ACCORDION_OPEN_EVENT = "litsaber:accordion-open";
-import type { AccordionBody, AccordionBullet, AccordionSpecGroup, AccordionProseBlock } from "./accordion.content";
+import type { AccordionBody, AccordionBullet, AccordionItem, AccordionSpecGroup, AccordionProseBlock } from "./accordion.content";
 
 function BulletsBody({ items }: { items: AccordionBullet[] }) {
   return (
@@ -95,7 +95,8 @@ function PanelBody({ body }: { body: AccordionBody }) {
   return <ProseBody blocks={body.blocks} />;
 }
 
-export default function ProductAccordion() {
+/** `items` must be a stable reference; it defaults to the regular PDP panels. */
+export default function ProductAccordion({ items = ACCORDION_ITEMS }: { items?: AccordionItem[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
 
   function toggle(id: string) {
@@ -108,7 +109,7 @@ export default function ProductAccordion() {
   useEffect(() => {
     function onOpenRequest(e: Event) {
       const id = (e as CustomEvent<{ id?: string }>).detail?.id;
-      if (!id || !ACCORDION_ITEMS.some((item) => item.id === id)) return;
+      if (!id || !items.some((item) => item.id === id)) return;
       setOpenId(id);
       // Scroll to the header (not the panel): the panel expands below it, so the
       // header's position is stable and we don't need to wait for the re-render.
@@ -119,11 +120,11 @@ export default function ProductAccordion() {
     }
     window.addEventListener(ACCORDION_OPEN_EVENT, onOpenRequest);
     return () => window.removeEventListener(ACCORDION_OPEN_EVENT, onOpenRequest);
-  }, []);
+  }, [items]);
 
   return (
     <div className="w-full">
-      {ACCORDION_ITEMS.map((item) => {
+      {items.map((item) => {
         const isOpen = openId === item.id;
         const panelId = `accordion-panel-${item.id}`;
         const headerId = `accordion-header-${item.id}`;
