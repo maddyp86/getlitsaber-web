@@ -14,7 +14,7 @@ interface GalleryBlockProps {
   onThumbClick: (i: number) => void;
   /** Replaces the regular gallery images. Pass a stable reference, not a new array per render. */
   images?: GalleryImage[];
-  /** Controls above the thumbnails. At most 104px tall from lg, where the rail is a column. */
+  /** A row of controls: above the thumbnails on phones, above the whole gallery from lg (36px tall there). */
   railHeader?: ReactNode;
   /** When false, tapping a video thumbnail only selects the clip; the play button starts it. */
   playOnThumbTap?: boolean;
@@ -527,11 +527,11 @@ export default function GalleryBlock({
 
       {/* Thumbnail strip. A video thumbnail shows a play icon, so tapping it
           selects AND plays the clip. */}
-      {railHeader && <div className="lg:absolute lg:left-0 lg:top-0 lg:w-[68px]">{railHeader}</div>}
+      {railHeader && <div className="lg:order-first lg:-ml-[78px] lg:h-9">{railHeader}</div>}
       <div
         ref={stripRef}
         className={`flex flex-row gap-2 overflow-x-auto pb-1 lg:absolute lg:left-0 ${
-          railHeader ? "lg:top-[112px] lg:bottom-0" : "lg:inset-y-0"
+          railHeader ? "lg:top-12 lg:bottom-0" : "lg:inset-y-0"
         } lg:w-[68px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0`}
         style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,255,255,0.2) transparent" }}
       >
