@@ -2077,16 +2077,6 @@ Matt's brief: a shorter gallery, then feature sections in live text instead of
 - **Gallery filter, three tries.** All/Photos/Videos tabs on the rail fought with
   scrolling it, and tabs on top added a row. Matt pointed at Amazon: the rail now
   ends in a "4 VIDEOS" tile that swaps the set. The six spec pills are off here.
-- **Second pass (2026-12-29): pitch it once.** Matt moved the feature story into
-  27 square gallery cards, so the eleven sections that repeated it are gone.
-  Below the buy box: See it in action, Take it anywhere, comparison, one
-  collapsed specs panel, policies. The six spec pills are off the prototype.
-- **27 photos without 27 decodes.** Every slide keeps its square, but only the
-  ones around the current slide mount an image. All of them decoded at once is
-  what used to crash mobile Safari on the live gallery.
-- **To fill in (`lib/productSpecs.ts`):** GALLERY_ALT, LIFESTYLE_ALT, and the
-  GALLERY_READY and LIFESTYLE_READY switches once the files are in Blob
-  (`images/product/gallery/01.jpg`, `images/product/lifestyle/life-01.jpg`).
 - **Open:** the brief's copy uses words the 2026-11-15 ad-review sweep banned
   ("vape", "carts", "rosin", "vapor", "cloud"). Settle before it goes live.
 

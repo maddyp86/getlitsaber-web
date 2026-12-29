@@ -1,95 +1,56 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
+vi.mock("@/lib/analytics/events", () => ({ track: vi.fn(), EVENTS: new Proxy({}, { get: (_t, key) => key }) }));
+
 import GalleryV2 from "./GalleryV2";
-import TechSpecs from "./TechSpecs";
-import { ACTION_VIDEOS, LIFESTYLE, POLICY_ITEMS, V2_COMPARISON_ROWS, V2_DESCRIPTION, V2_GALLERY } from "./content";
+import { V2_ACCORDION_ITEMS, V2_COMPARISON_ROWS, V2_GALLERY, V2_PHOTOS, V2_VIDEOS } from "./content";
 import { COMPARISON } from "../productdisplay.content";
 import { CAPACITY, COLOR_COUNT } from "@/lib/productSpecs";
 
-beforeEach(() => {
-  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
-  Element.prototype.scrollTo = vi.fn() as unknown as typeof Element.prototype.scrollTo;
-});
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
+afterEach(cleanup);
 
-const openZoom = () => fireEvent.click(screen.getByRole("button", { name: `Zoom image: ${V2_GALLERY[0].alt}` }));
-const swipe = (dx: number, dy: number) => {
-  const frame = screen.getByTestId("zoom-frame");
-  const at = (x: number, y: number) => ({ pointerId: 1, isPrimary: true, pointerType: "touch", clientX: x, clientY: y });
-  fireEvent(frame, pointer("pointerdown", at(100, 100)));
-  fireEvent(frame, pointer("pointermove", at(100 + dx, 100 + dy)));
-  fireEvent(frame, pointer("pointerup", at(100 + dx, 100 + dy)));
-};
-// jsdom has no PointerEvent.
-const pointer = (type: string, init: Record<string, unknown>) =>
-  Object.defineProperties(
-    new Event(type, { bubbles: true }),
-    Object.fromEntries(Object.entries(init).map(([k, value]) => [k, { value }]))
-  );
+const thumbs = () => Array.from(document.querySelectorAll<HTMLElement>("[data-thumb]"));
 
 describe("product page prototype", () => {
-  it("has 27 gallery images and 7 lifestyle photos, and no TODO in any alt text", () => {
-    expect(V2_GALLERY).toHaveLength(27);
-    expect(LIFESTYLE).toHaveLength(7);
-    [...V2_GALLERY, ...LIFESTYLE].forEach((photo) => expect(photo.alt).not.toMatch(/TODO/));
+  it("has a short gallery led by the handheld photo, with all 4 clips", () => {
+    expect(V2_GALLERY.length).toBeGreaterThanOrEqual(8);
+    expect(V2_GALLERY.length).toBeLessThanOrEqual(10);
+    expect(V2_GALLERY[0].src).toContain("litsaber-multi-handheld");
+    expect(V2_GALLERY.filter((i) => i.type === "video")).toHaveLength(4);
   });
 
-  it("mounts only the first two slides until the shopper moves", () => {
+  it("opens on the photos, and the last tile swaps to the videos and back", () => {
     render(<GalleryV2 />);
-    const loaded = () => screen.getByTestId("gallery-track").querySelectorAll("img").length;
-    expect(loaded()).toBe(2);
-    fireEvent.click(screen.getByRole("button", { name: "Next image" }));
-    expect(loaded()).toBe(3);
-    expect(screen.getByText("Image 2 of 27")).toBeTruthy();
+    expect(thumbs()).toHaveLength(V2_PHOTOS.length);
+    fireEvent.click(thumbs()[2]);
+    fireEvent.click(screen.getByRole("button", { name: `Show ${V2_VIDEOS.length} videos` }));
+    expect(thumbs()).toHaveLength(V2_VIDEOS.length);
+    fireEvent.click(screen.getByRole("button", { name: `Show ${V2_PHOTOS.length} photos` }));
+    expect(thumbs()).toHaveLength(V2_PHOTOS.length);
+    // Back on the photo the shopper left.
+    expect(thumbs()[2].getAttribute("aria-current")).toBe("true");
   });
 
-  it("closes the zoom view by click, Escape and swipe down", () => {
+  it("opening or selecting a video never plays it; the play button does", () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     render(<GalleryV2 />);
-    openZoom();
-    fireEvent.click(screen.getByTestId("zoom-frame"));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    openZoom();
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).toBeNull();
-    openZoom();
-    swipe(5, 120);
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.body.classList.contains("scroll-locked")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: `Show ${V2_VIDEOS.length} videos` }));
+    fireEvent.click(thumbs()[1]);
+    expect(play).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: `Play video: ${V2_VIDEOS[1].alt}` }));
+    expect(play).toHaveBeenCalledTimes(1);
+    play.mockRestore();
   });
 
-  it("changes image on a sideways swipe, and stays open", () => {
-    render(<GalleryV2 />);
-    openZoom();
-    swipe(-120, 5);
-    expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe(`Zoomed image: ${V2_GALLERY[1].alt}`);
-  });
-
-  it("keeps the four gallery videos, the comparison table and the policy panels", () => {
-    expect(ACTION_VIDEOS).toHaveLength(4);
+  it("feeds the comparison table from lib/productSpecs", () => {
     expect(V2_COMPARISON_ROWS.map((r) => r.label)).toEqual(COMPARISON.rows.map((r) => r.label));
     expect(V2_COMPARISON_ROWS.find((r) => r.label === "Battery")?.litsaber).toBe(CAPACITY);
     expect(V2_COMPARISON_ROWS.find((r) => r.label === "Selectable colors")?.litsaber).toBe(String(COLOR_COUNT));
-    expect(POLICY_ITEMS.map((i) => i.id)).toEqual(["returns", "shipping", "warranty"]);
   });
 
-  it("renders the specs collapsed with real headings, the age notice and no charge time", () => {
-    const { container } = render(<TechSpecs />);
-    expect(container.querySelector("details")?.open).toBe(false);
-    expect(Array.from(container.querySelectorAll("h3"), (h) => h.textContent)).toEqual([
-      "Controls",
-      "Voltage",
-      "Charge level by color",
-      "Cartridge fit",
-      "Body",
-      "Lighting",
-      "Safety",
-      "In the box",
-    ]);
-    expect(container.textContent).toContain("18+ only. Not for use with nicotine or e-liquid");
-    expect(container.textContent + V2_DESCRIPTION).not.toMatch(/minutes|hours/i);
+  it("keeps the full specs and the policy panels", () => {
+    expect(V2_ACCORDION_ITEMS.map((i) => i.id)).toEqual(["specs", "returns", "shipping", "warranty"]);
+    expect(JSON.stringify(V2_ACCORDION_ITEMS)).toContain("18+ only. Not for use with nicotine or e-liquid");
   });
 });

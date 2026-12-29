@@ -158,7 +158,7 @@ function ModeClip({
  * alternating sides on tablet and desktop (stacked on phones). Same titles,
  * copy and clips as the homepage modes section, without its interactive state.
  */
-export default function SeeItWork({ heading = SEE_IT_WORK_HEADING }: { heading?: string }) {
+export default function SeeItWork() {
   const sectionRef = useRef<HTMLElement>(null);
   const viewed = useRef(false);
   // Highest row allowed to load: one clip at a time, top to bottom.
@@ -192,7 +192,7 @@ export default function SeeItWork({ heading = SEE_IT_WORK_HEADING }: { heading?:
         id="see-it-work-heading"
         className="font-display text-text-primary text-center text-[clamp(32px,3.2vw,56px)] font-bold"
       >
-        {heading}
+        {SEE_IT_WORK_HEADING}
       </h2>
       {MODES.map((mode, i) => {
         const clipFirst = i % 2 === 1;
