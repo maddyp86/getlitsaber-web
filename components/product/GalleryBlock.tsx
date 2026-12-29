@@ -14,8 +14,8 @@ interface GalleryBlockProps {
   onThumbClick: (i: number) => void;
   /** Replaces the regular gallery images. Pass a stable reference, not a new array per render. */
   images?: GalleryImage[];
-  /** A row of controls: above the thumbnails on phones, above the whole gallery from lg (36px tall there). */
-  railHeader?: ReactNode;
+  /** A tile after the last thumbnail. It stays in view while the thumbnails scroll. */
+  railFooter?: ReactNode;
   /** When false, tapping a video thumbnail only selects the clip; the play button starts it. */
   playOnThumbTap?: boolean;
 }
@@ -42,7 +42,7 @@ export default function GalleryBlock({
   activeThumb,
   onThumbClick,
   images,
-  railHeader,
+  railFooter,
   playOnThumbTap = true,
 }: GalleryBlockProps) {
   // The regular gallery, plus any campaign images (lib/campaign) while one is on.
@@ -392,6 +392,57 @@ export default function GalleryBlock({
         (i) => i >= 0 && i !== activeThumb && GALLERY_IMAGES[i]?.type !== "video"
       );
 
+  // Thumbnail strip. A video thumbnail shows a play icon, so tapping it
+  // selects AND plays the clip.
+  const strip = (
+    <div
+      ref={stripRef}
+      className={`flex flex-row gap-2 overflow-x-auto pb-1 ${
+        railFooter ? "min-w-0 lg:min-h-0" : "lg:absolute lg:left-0 lg:inset-y-0"
+      } lg:w-[68px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0`}
+      style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,255,255,0.2) transparent" }}
+    >
+      {GALLERY_IMAGES.map((img, i) => (
+        <button
+          key={img.src}
+          type="button"
+          data-thumb={i}
+          onClick={() => selectThumb(i)}
+          aria-label={img.type === "video" ? `${playOnThumbTap ? "Play" : "Show"} video: ${img.alt}` : img.alt}
+          aria-current={i === activeThumb ? "true" : undefined}
+          className={`relative shrink-0 w-[60px] h-[60px] rounded-md overflow-hidden bg-surface-card-deep cursor-pointer transition-all duration-200 touch-manipulation ${
+            i === activeThumb
+              ? "border-2 border-accent-cyan brightness-100"
+              : "brightness-50 hover:brightness-100"
+          }`}
+        >
+          {img.type === "video" ? (
+            <>
+              <video
+                // Preview frame only after the photo on screen has loaded,
+                // and only while the strip is on screen.
+                src={tileVideoLoads(i) ? `${img.src}#t=0.1` : undefined}
+                poster={img.poster}
+                muted
+                playsInline
+                preload="metadata"
+                tabIndex={-1}
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              />
+              <span className="absolute inset-0 flex items-center justify-center bg-black/20">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="text-white drop-shadow" aria-hidden="true">
+                  <polygon points="8 5 19 12 8 19 8 5" />
+                </svg>
+              </span>
+            </>
+          ) : (
+            thumbLoads(i) && <Image src={img.src} alt="" fill className="object-cover" sizes="72px" />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <>
     {/* Below lg the thumbnails are a row under the photo. From lg they are a
@@ -525,55 +576,14 @@ export default function GalleryBlock({
         </button>
       </div>
 
-      {/* Thumbnail strip. A video thumbnail shows a play icon, so tapping it
-          selects AND plays the clip. */}
-      {railHeader && <div className="lg:order-first lg:-ml-[78px] lg:h-9">{railHeader}</div>}
-      <div
-        ref={stripRef}
-        className={`flex flex-row gap-2 overflow-x-auto pb-1 lg:absolute lg:left-0 ${
-          railHeader ? "lg:top-12 lg:bottom-0" : "lg:inset-y-0"
-        } lg:w-[68px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0`}
-        style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,255,255,0.2) transparent" }}
-      >
-        {GALLERY_IMAGES.map((img, i) => (
-          <button
-            key={img.src}
-            type="button"
-            data-thumb={i}
-            onClick={() => selectThumb(i)}
-            aria-label={img.type === "video" ? `${playOnThumbTap ? "Play" : "Show"} video: ${img.alt}` : img.alt}
-            aria-current={i === activeThumb ? "true" : undefined}
-            className={`relative shrink-0 w-[60px] h-[60px] rounded-md overflow-hidden bg-surface-card-deep cursor-pointer transition-all duration-200 touch-manipulation ${
-              i === activeThumb
-                ? "border-2 border-accent-cyan brightness-100"
-                : "brightness-50 hover:brightness-100"
-            }`}
-          >
-            {img.type === "video" ? (
-              <>
-                <video
-                  // Preview frame only after the photo on screen has loaded,
-                  // and only while the strip is on screen.
-                  src={tileVideoLoads(i) ? `${img.src}#t=0.1` : undefined}
-                  poster={img.poster}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  tabIndex={-1}
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                />
-                <span className="absolute inset-0 flex items-center justify-center bg-black/20">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="text-white drop-shadow" aria-hidden="true">
-                    <polygon points="8 5 19 12 8 19 8 5" />
-                  </svg>
-                </span>
-              </>
-            ) : (
-              thumbLoads(i) && <Image src={img.src} alt="" fill className="object-cover" sizes="72px" />
-            )}
-          </button>
-        ))}
-      </div>
+      {railFooter ? (
+        <div className="flex flex-row items-start gap-2 lg:absolute lg:left-0 lg:inset-y-0 lg:flex-col">
+          {strip}
+          <div className="shrink-0">{railFooter}</div>
+        </div>
+      ) : (
+        strip
+      )}
     </div>
 
       {/* Lightbox: full-screen view of the active still image. Tap the image to

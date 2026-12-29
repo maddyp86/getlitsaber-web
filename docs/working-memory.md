@@ -2066,7 +2066,7 @@ Matt's brief: a shorter gallery, then feature sections in live text instead of
 
 - **Slots, not a copy.** The buy box lives inside `ProductDisplay`. Copying it
   would have forked pack selection and analytics, so the shared components took
-  optional props (gallery, pills, details, items, rows) whose defaults are the
+  optional props (gallery, showPills, details, items, rows) whose defaults are the
   live page. The live page's server-rendered markup was compared before and
   after and is identical.
 - **The first comparison lied.** An old server still held the port, so the old
@@ -2074,6 +2074,9 @@ Matt's brief: a shorter gallery, then feature sections in live text instead of
   before trusting "identical".
 - **Numbers** for the new page live in `lib/productSpecs.ts`. Charge time, color
   count and capacity are marked TODO(confirm).
+- **Gallery filter, three tries.** All/Photos/Videos tabs on the rail fought with
+  scrolling it, and tabs on top added a row. Matt pointed at Amazon: the rail now
+  ends in a "4 VIDEOS" tile that swaps the set. The six spec pills are off here.
 - **Open:** the brief's copy uses words the 2026-11-15 ad-review sweep banned
   ("vape", "carts", "rosin", "vapor", "cloud"). Settle before it goes live.
 

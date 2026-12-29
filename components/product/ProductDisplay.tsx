@@ -25,8 +25,8 @@ interface ProductDisplayProps {
   surface: "homepage_buy" | "pdp";
   /** Replaces the regular gallery (the /shop/litsaber-og-v2 prototype). */
   gallery?: ReactNode;
-  /** Replaces the regular spec pills. */
-  pills?: readonly string[];
+  /** False hides the spec pills. */
+  showPills?: boolean;
   /** Replaces the description and accordion under the buy box. */
   details?: ReactNode;
 }
@@ -39,7 +39,7 @@ export default function ProductDisplay({
   offers,
   surface,
   gallery,
-  pills = SPEC_PILLS,
+  showPills = true,
   details,
 }: ProductDisplayProps) {
   const campaign = useCampaign();
@@ -185,24 +185,26 @@ export default function ProductDisplay({
               border reads as interactive, and session review showed people
               tapping them expecting detail, so they now open the Tech Specs
               accordion instead of being dead. */}
-          <div className="grid grid-cols-3 gap-2 w-full">
-            {pills.map((pill) => (
-              <button
-                key={pill}
-                type="button"
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent(ACCORDION_OPEN_EVENT, { detail: { id: "specs" } })
-                  )
-                }
-                aria-label={`${pill} — see full tech specs`}
-                className="font-label text-label text-accent-cyan border border-accent-cyan/20 text-center px-3 flex items-center justify-center cursor-pointer touch-manipulation transition-colors hover:border-accent-cyan/50 active:opacity-80"
-                style={{ minHeight: "35px", fontSize: "12px" }}
-              >
-                {pill}
-              </button>
-            ))}
-          </div>
+          {showPills && (
+            <div className="grid grid-cols-3 gap-2 w-full">
+              {SPEC_PILLS.map((pill) => (
+                <button
+                  key={pill}
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent(ACCORDION_OPEN_EVENT, { detail: { id: "specs" } })
+                    )
+                  }
+                  aria-label={`${pill} — see full tech specs`}
+                  className="font-label text-label text-accent-cyan border border-accent-cyan/20 text-center px-3 flex items-center justify-center cursor-pointer touch-manipulation transition-colors hover:border-accent-cyan/50 active:opacity-80"
+                  style={{ minHeight: "35px", fontSize: "12px" }}
+                >
+                  {pill}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Available Styles */}
           <StyleSelector activeStyle={activeStyle} onStyleChange={setActiveStyle} />

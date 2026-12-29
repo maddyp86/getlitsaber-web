@@ -11,7 +11,6 @@ import { mediaUrl } from "@/lib/media";
 import tokens from "@/tokens.json";
 import { ACCORDION_ITEMS, type AccordionItem } from "../accordion.content";
 import { COMPARISON, GALLERY_IMAGES, type GalleryImage } from "../productdisplay.content";
-import { SPEC_PILLS } from "../specs.content";
 
 // ─── Visuals ─────────────────────────────────────────────────────────────────
 
@@ -104,20 +103,9 @@ export const V2_GALLERY: GalleryImage[] = [
   fromLive("unbox-pdp.mp4"),
 ];
 
-export type GalleryFilter = "all" | "photos" | "videos";
-
-export const GALLERY_FILTERS: ReadonlyArray<{ id: GalleryFilter; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "photos", label: "Photos" },
-  { id: "videos", label: "Videos" },
-];
-
-/** Built once: GalleryBlock needs a stable array for each filter. */
-export const GALLERY_BY_FILTER: Record<GalleryFilter, GalleryImage[]> = {
-  all: V2_GALLERY,
-  photos: V2_GALLERY.filter((img) => img.type !== "video"),
-  videos: V2_GALLERY.filter((img) => img.type === "video"),
-};
+/** The rail shows one set at a time. Built once: GalleryBlock needs stable arrays. */
+export const V2_PHOTOS = V2_GALLERY.filter((img) => img.type !== "video");
+export const V2_VIDEOS = V2_GALLERY.filter((img) => img.type === "video");
 
 // ─── Sections ────────────────────────────────────────────────────────────────
 
@@ -211,14 +199,6 @@ export const IN_THE_BOX = {
 
 // ─── Carried over from the live page, with numbers from lib/productSpecs.ts ──
 
-const PILL_OVERRIDES: Record<string, string> = {
-  "41 ADDRESSABLE LEDS": `${S.LED_COUNT} ADDRESSABLE LEDS`,
-  "10 SELECTABLE COLORS": `${S.COLOR_COUNT} SELECTABLE COLORS`,
-  "3 INTERACTIVE MODES": `${S.MODE_COUNT} INTERACTIVE MODES`,
-  "800 MAH BATTERY": `${S.CAPACITY.toUpperCase()} BATTERY`,
-};
-export const V2_PILLS: string[] = SPEC_PILLS.map((pill) => PILL_OVERRIDES[pill] ?? pill);
-
 const COMPARISON_OVERRIDES: Record<string, string> = {
   "Addressable LEDs": String(S.LED_COUNT),
   "Selectable colors": String(S.COLOR_COUNT),
@@ -233,8 +213,7 @@ export const V2_COMPARISON_ROWS = COMPARISON.rows.map((row) => ({
 export const V2_DESCRIPTION = `Designed for the night and built to outlast it. Litsaber is an interactive 510 battery with ${S.LED_COUNT} LEDs that run the full length of the body and respond to every breath. ${S.MODE_COUNT} modes, ${S.COLOR_COUNT} colors, and an ${S.CAPACITY} battery that keeps the show going long after the set ends.`;
 
 /**
- * Tech Specs keeps its panel id, so the buy box's spec pills open it as they
- * do today. It holds the details no section covers, safety notices included.
+ * Holds the details no section covers, safety notices included.
  */
 const TECH_SPECS: AccordionItem = {
   id: "specs",
