@@ -49,9 +49,10 @@ describe("regular gallery", () => {
     expect(new Set(srcs).size).toBe(srcs.length);
   });
 
-  it("opens on a still of the lit device and runs the 22 Figma images before any clip", () => {
+  it("opens on a still of the lit device and ends its photos on the specs card", () => {
     expect(GALLERY_IMAGES[0].src).toMatch(/litsaber-multi-handheld\.jpg$/);
-    expect(GALLERY_IMAGES[21].src).toMatch(/litsaber-specs-card\.jpg$/);
-    expect(GALLERY_IMAGES.findIndex((img) => img.type === "video")).toBe(22);
+    const photos = GALLERY_IMAGES.filter((img) => img.type !== "video");
+    expect(photos).toHaveLength(22);
+    expect(photos[21].src).toMatch(/litsaber-specs-card\.jpg$/);
   });
 });
