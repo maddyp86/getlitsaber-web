@@ -2093,6 +2093,14 @@ Matt's brief: a shorter gallery, then feature sections in live text instead of
 - **Open:** the brief's copy uses words the 2026-11-15 ad-review sweep banned
   ("vape", "carts", "rosin", "vapor", "cloud"). Settle before it goes live.
 
+### PDP gallery follows the Figma "Website" column (2026-12-29)
+
+- 17 new square images (3413px) uploaded to Blob under `images/product/litsaber-*.jpg`. `GALLERY_IMAGES` now opens with the 22 images in the "Website" column of the TikTok Shop Images Figma file, in that order (17 new, 5 already on the site). The specs card is the last photo; the 19 older photos came out the same day (still in Blob). The four clips stay behind the videos tile.
+- Checking that a name is free with a HEAD request right before uploading it left a cached 404 at the edge: three good uploads looked missing for under a minute. List the store instead, or recheck before re-uploading.
+- Open before release: the voltage card's subhead is missing a word (its red 2.4V was fixed to 3.2V the same day, as `voltage-card.jpg`), the overview card says 10 modes (there are 3), and the breath card has two typos. The voltage, breath, controls and 510 cards also print words the ad-review sweep bans. The copy test reads text files, so it cannot catch words inside an image. Fixed versions need new filenames.
+- The near-black images melted into the page, so the gallery viewer and thumbnails carry a thin light border.
+- The viewer arrows covered the words on the new cards, so they show only while a mouse is over the photo (or on keyboard focus). Touch screens swipe or tap thumbnails.
+
 ## Open Questions (rolling)
 
 **Build-Phase-3 remainder — RESOLVED (built in the Commerce phases; Phase 3 handoff verified):**

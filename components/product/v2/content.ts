@@ -96,9 +96,9 @@ export const V2_GALLERY: GalleryImage[] = [
   fromLive("lightshow-pdp.mp4"),
   fromLive("litsaber-pdp.mp4"),
   fromLive("glowstick-pdp.mp4"),
-  fromLive("litsaber-turqoise.jpg"),
-  fromLive("litsaber-fuschia-handheld.jpg"),
-  fromLive("litsaber-thread.jpg"),
+  { src: mediaUrl("product/litsaber-turqoise.jpg"), alt: "Litsaber in turquoise" },
+  { src: mediaUrl("product/litsaber-fuschia-handheld.jpg"), alt: "Litsaber in fuchsia handheld" },
+  { src: mediaUrl("product/litsaber-thread.jpg"), alt: "Litsaber 510-thread connection" },
   fromLive("litsaber-packaging-1.jpg"),
   fromLive("unbox-pdp.mp4"),
 ];

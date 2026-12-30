@@ -88,38 +88,35 @@ export interface GalleryImage {
 }
 
 export const GALLERY_IMAGES: GalleryImage[] = [
-  // Lead with the device lit up: the packaging shots that used to open the
-  // gallery never showed that it glows, which is the whole point.
+  // The photos follow the "Website" column of the TikTok Shop Images Figma
+  // file, top to bottom (2026-12-29). Keep the two in the same order.
   { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-multi-handheld.jpg", alt: "Litsaber held in hand, lit in a rainbow of colors" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-packaging-2.jpg", alt: "Litsaber OG packaging detail" },
   { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-packaging-1.jpg", alt: "Litsaber OG packaging" },
-  // The 7.6s light-show demo, plays in place on tap (roadmap phase 8). Moved
-  // behind the packaging shots 2026-11-28 (Matt's call).
+  { src: mediaUrl("product/litsaber-overview-card.jpg"), alt: "Litsaber OG lit green, with its main features listed on either side" },
+  { src: mediaUrl("product/litsaber-key-features-card.jpg"), alt: "Litsaber key features: threaded mount, one-button control, USB-C charging, 41 addressable LEDs and an 800 mAh battery" },
+  { src: mediaUrl("product/litsaber-3-modes-card.jpg"), alt: "The three Litsaber modes side by side: Glowstick, Litsaber and Stealth" },
+  { src: mediaUrl("product/litsaber-breath-performance-card.jpg"), alt: "Litsaber on its side, glowing cyan, with breath activation details" },
+  { src: mediaUrl("product/litsaber-10-colors-card.jpg"), alt: "Ten Litsabers in a row, one in each color" },
+  { src: mediaUrl("product/litsaber-light-effects.jpg"), alt: "Litsaber held close, glowing red, white and blue" },
+  { src: mediaUrl("product/litsaber-510-compatible-card.jpg"), alt: "Litsaber with a 510 cartridge threaded on top, and the sizes it fits" },
+  { src: mediaUrl("product/voltage-card.jpg"), alt: "The three voltage settings: 2.4V green, 2.8V blue and 3.2V red" },
+  { src: mediaUrl("product/litsaber-controls-card.jpg"), alt: "Litsaber button close-up with a list of what each click does" },
+  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-button.jpg", alt: "Litsaber button detail" },
+  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber_multi.jpg", alt: "Litsaber standing upright, lit in a rainbow of colors" },
+  { src: mediaUrl("product/litsaber-be-seen-crowd.jpg"), alt: "Hand holding a glowing cyan Litsaber against blurred festival lights" },
+  { src: mediaUrl("product/litsaber-party.jpg"), alt: "Three friends on a couch laughing, one holding a pink Litsaber" },
+  { src: mediaUrl("product/litsaber-flow-mode.jpg"), alt: "Festival dancer spinning two Litsabers, leaving green and cyan light trails" },
+  { src: mediaUrl("product/litsaber-lights-walk-card.jpg"), alt: "Litsaber lighting the ground on the walk back from a festival, with its dimensions" },
+  { src: mediaUrl("product/litsaber-take-it-anywhere.jpg"), alt: "Litsaber at festivals, raves, parties and events" },
+  { src: mediaUrl("product/litsaber-everyday.jpg"), alt: "Litsaber laid out with a phone, keys, wallet, sunglasses and earphones" },
+  { src: mediaUrl("product/litsaber-charging-card.jpg"), alt: "Charge levels by color: red, orange, yellow, blue, then green when full" },
+  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-usbc.jpg", alt: "Litsaber USB-C charging port" },
+  { src: mediaUrl("product/litsaber-specs-card.jpg"), alt: "Litsaber specs: 5.8 inches tall, 0.84 inches wide, 2 ounces, 800 mAh, USB-C" },
+  // Clips. ProductGallery shows these behind its videos tile.
   { type: "video", src: videoUrl("pdp/lightshow-pdp.mp4"), alt: "Litsaber light show" },
   { type: "video", src: videoUrl("pdp/unbox-pdp.mp4"), alt: "Litsaber unboxing" },
   { type: "video", src: videoUrl("pdp/litsaber-pdp.mp4"), alt: "Litsaber in action" },
   { type: "video", src: videoUrl("pdp/glowstick-pdp.mp4"), alt: "Litsaber glowstick mode" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-hand-turqoise.jpg", alt: "Litsaber in turquoise handheld" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-rwb-handheld.jpg", alt: "Litsaber in red, white and blue handheld" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-yellow-handheld.jpg", alt: "Litsaber in yellow handheld" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-fuschia-handheld.jpg", alt: "Litsaber in fuchsia handheld" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber_blue_packaging.jpg", alt: "Litsaber blue packaging" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-red.jpg", alt: "Litsaber in red" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-green.jpg", alt: "Litsaber in green" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-blue.jpg", alt: "Litsaber in blue" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-fuschia.jpg", alt: "Litsaber in fuchsia" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-orange.jpg", alt: "Litsaber in orange" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-rwb.jpg", alt: "Litsaber in red, white and blue" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-turqoise.jpg", alt: "Litsaber in turquoise" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-white.jpg", alt: "Litsaber in white" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-yellow.jpg", alt: "Litsaber in yellow" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber_multi.jpg", alt: "Multiple Litsabers" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-usbc.jpg", alt: "Litsaber USB-C charging port" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-ubsc-2.jpg", alt: "Litsaber USB-C charging detail" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-thread.jpg", alt: "Litsaber 510-thread connection" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-button.jpg", alt: "Litsaber button detail" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-button-3.jpg", alt: "Litsaber button close-up" },
-  { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-button-2.jpg", alt: "Litsaber button side view" },
 ];
 
 export const DESCRIPTION_HEADING = "The 510 battery people walk over to ask about.";

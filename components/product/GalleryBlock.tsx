@@ -32,8 +32,11 @@ const LIGHTBOX_FIT_BELOW = 1.05;
 // quarter of the pixels to decode, which phones do while the lightbox opens.
 const LIGHTBOX_SIZES = "(min-width: 1000px) 1000px, 150vw";
 
+// Hidden until a mouse is over the photo, so they never cover the words on it.
+// Touch screens have no hover: shoppers swipe or tap a thumbnail there. Keyboard
+// focus still reveals them.
 const ARROW_CLASS =
-  "absolute top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full bg-black/50 text-white opacity-100 pointer-events-auto lg:opacity-0 lg:pointer-events-none lg:group-hover:opacity-100 lg:group-hover:pointer-events-auto lg:focus-visible:opacity-100 lg:focus-visible:pointer-events-auto transition-opacity hover:bg-black/70 z-10 touch-manipulation";
+  "absolute top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full bg-black/50 text-white opacity-0 pointer-events-none [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity hover:bg-black/70 z-10 touch-manipulation";
 
 export default function GalleryBlock({
   activeThumb,
@@ -392,7 +395,7 @@ export default function GalleryBlock({
           className={`relative shrink-0 w-[60px] h-[60px] rounded-md overflow-hidden bg-surface-card-deep cursor-pointer transition-all duration-200 touch-manipulation ${
             i === activeThumb
               ? "border-2 border-accent-cyan brightness-100"
-              : "brightness-50 hover:brightness-100"
+              : "border border-white/80 brightness-50 hover:brightness-100"
           }`}
         >
           {img.type === "video" ? (
@@ -542,6 +545,10 @@ export default function GalleryBlock({
             <Image key={GALLERY_IMAGES[i].src} src={GALLERY_IMAGES[i].src} alt="" fill sizes={VIEWER_SIZES} loading="eager" />
           ))}
         </div>
+
+        {/* Light edge, drawn over the photo: many are near-black and would
+            otherwise melt into the page. */}
+        <div aria-hidden="true" className="absolute inset-0 rounded-[inherit] border border-white/50 pointer-events-none" />
 
         <button type="button" onClick={prev} aria-label="Previous image" className={`${ARROW_CLASS} left-3`}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

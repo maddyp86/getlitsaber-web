@@ -35,12 +35,24 @@ describe("mergeGallery", () => {
 });
 
 describe("holiday gallery order", () => {
-  it("is hand-held photo, key features, then the light show in slot 5, with no sale image", () => {
+  it("is hand-held photo, then key features, with no sale image", () => {
     const merged = mergeGallery(GALLERY_IMAGES, HOLIDAY_2026.gallery);
     expect(merged[0].src).toMatch(/litsaber-multi-handheld\.jpg$/);
     expect(merged[1].src).toMatch(/litsaber-key-features\.jpg$/);
-    expect(merged[4].src).toMatch(/lightshow-pdp\.mp4$/);
-    expect(merged[4].type).toBe("video");
     expect(merged.some((img) => /holiday-deal/.test(img.src))).toBe(false);
+  });
+});
+
+describe("regular gallery", () => {
+  it("lists each file once", () => {
+    const srcs = GALLERY_IMAGES.map((img) => img.src);
+    expect(new Set(srcs).size).toBe(srcs.length);
+  });
+
+  it("opens on a still of the lit device and ends its photos on the specs card", () => {
+    expect(GALLERY_IMAGES[0].src).toMatch(/litsaber-multi-handheld\.jpg$/);
+    const photos = GALLERY_IMAGES.filter((img) => img.type !== "video");
+    expect(photos).toHaveLength(22);
+    expect(photos[21].src).toMatch(/litsaber-specs-card\.jpg$/);
   });
 });
