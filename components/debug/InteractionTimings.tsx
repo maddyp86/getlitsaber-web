@@ -123,8 +123,7 @@ export default function InteractionTimings() {
 
   return (
     <div
-      // Under the navbar, clear of the sticky buy bar. Records taps, never
-      // intercepts them outside its own buttons.
+      // Under the navbar. Records taps, never intercepts them outside its own buttons.
       className="fixed left-2 top-navbar z-toast w-[min(360px,calc(100vw-16px))] rounded-md bg-black text-white font-mono text-[10px] leading-tight p-2 pointer-events-none"
       aria-hidden="true"
     >

@@ -1,21 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { trackWhenReady, EVENTS } from "@/lib/analytics/events";
-import { PRODUCT_TITLE, PRODUCT_SUBTITLE, SPEC_PILLS } from "./productdisplay.content";
+import { PRODUCT_TITLE, PRODUCT_SUBTITLE, type GalleryImage } from "./productdisplay.content";
 import { quoteOffer } from "@/lib/cart/offers";
 import { PACK_ORDER, type PackId, type PackOffer } from "@/lib/cart/catalog";
 import { viewContent, whenMetaPixelReady } from "@/lib/metaPixel";
 import MsrpPrice from "@/components/primitives/MsrpPrice";
 import { useCampaign } from "@/lib/campaign/CampaignProvider";
-import GalleryBlock from "./GalleryBlock";
+import ProductGallery from "./ProductGallery";
 import GalleryErrorBoundary from "./GalleryErrorBoundary";
 import StyleSelector from "./StyleSelector";
 import BundleAndCTA from "./BundleAndCTA";
 import WaitlistCard from "./WaitlistCard";
-import StickyBuyBar from "./StickyBuyBar";
 import DescriptionSection from "./DescriptionSection";
-import ProductAccordion, { ACCORDION_OPEN_EVENT } from "./ProductAccordion";
+import ProductAccordion from "./ProductAccordion";
 
 const OFFER_STORAGE_KEY = "litsaber_offer_pack";
 
@@ -23,18 +22,25 @@ interface ProductDisplayProps {
   /** Single and 2-Pack, resolved against Shopify (lib/cart/catalog.ts). */
   offers: PackOffer[];
   surface: "homepage_buy" | "pdp";
+  /** Replaces the regular gallery images (the /shop/litsaber-og-v2 prototype). */
+  galleryItems?: GalleryImage[];
+  /** Replaces the description and accordion under the buy box. */
+  details?: ReactNode;
 }
 
 function isPackId(value: string | null): value is PackId {
   return value !== null && (PACK_ORDER as readonly string[]).includes(value);
 }
 
-export default function ProductDisplay({ offers, surface }: ProductDisplayProps) {
+export default function ProductDisplay({
+  offers,
+  surface,
+  galleryItems,
+  details,
+}: ProductDisplayProps) {
   const campaign = useCampaign();
-  const [activeThumb, setActiveThumb] = useState(0);
   const [activeStyle, setActiveStyle] = useState<"silver" | "gold">("silver");
   const [selectedPack, setSelectedPack] = useState<PackId>("single");
-  const available = offers.some((o) => o.available);
   const single = offers.find((o) => o.id === "single") ?? offers[0];
   // The selected pack, or the first one that can be sold.
   const selectedOffer =
@@ -119,7 +125,7 @@ export default function ProductDisplay({ offers, surface }: ProductDisplayProps)
         style={{ gap: "20px" }}
       >
         <GalleryErrorBoundary>
-          <GalleryBlock activeThumb={activeThumb} onThumbClick={setActiveThumb} />
+          <ProductGallery items={galleryItems} />
         </GalleryErrorBoundary>
       </div>
 
@@ -169,29 +175,6 @@ export default function ProductDisplay({ offers, surface }: ProductDisplayProps)
             </p>
           </div>
 
-          {/* Spec pills — 2 rows × 3, rectangular (no border radius). The cyan
-              border reads as interactive, and session review showed people
-              tapping them expecting detail, so they now open the Tech Specs
-              accordion instead of being dead. */}
-          <div className="grid grid-cols-3 gap-2 w-full">
-            {SPEC_PILLS.map((pill) => (
-              <button
-                key={pill}
-                type="button"
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent(ACCORDION_OPEN_EVENT, { detail: { id: "specs" } })
-                  )
-                }
-                aria-label={`${pill} — see full tech specs`}
-                className="font-label text-label text-accent-cyan border border-accent-cyan/20 text-center px-3 flex items-center justify-center cursor-pointer touch-manipulation transition-colors hover:border-accent-cyan/50 active:opacity-80"
-                style={{ minHeight: "35px", fontSize: "12px" }}
-              >
-                {pill}
-              </button>
-            ))}
-          </div>
-
           {/* Available Styles */}
           <StyleSelector activeStyle={activeStyle} onStyleChange={setActiveStyle} />
 
@@ -209,13 +192,13 @@ export default function ProductDisplay({ offers, surface }: ProductDisplayProps)
               />
             </div>
           )}
-          <DescriptionSection />
-          <ProductAccordion />
+          {details ?? (
+            <>
+              <DescriptionSection />
+              <ProductAccordion />
+            </>
+          )}
         </div>
-
-      {surface === "pdp" && available && activeStyle === "silver" && (
-        <StickyBuyBar offer={selectedOffer} source="pdp_sticky" />
-      )}
     </div>
   );
 }

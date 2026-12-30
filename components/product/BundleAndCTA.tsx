@@ -202,8 +202,8 @@ export default function BundleAndCTA({
         </>
       )}
 
-      {/* CTAs — data-buy-cta tells StickyBuyBar to stay hidden while these are visible */}
-      <div data-buy-cta className="flex flex-col gap-3">
+      {/* CTAs */}
+      <div className="flex flex-col gap-3">
         {available ? (
           <>
             <button

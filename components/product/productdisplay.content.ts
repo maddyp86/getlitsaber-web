@@ -6,8 +6,6 @@ import type { PackId } from "@/lib/cart/catalog";
 export const PRODUCT_TITLE = "LITSABER OG";
 export const PRODUCT_SUBTITLE = "The Interactive 510 Battery";
 
-export { SPEC_PILLS } from "./specs.content";
-
 export interface StyleOption {
   id: "silver" | "gold";
   label: string;
@@ -114,7 +112,7 @@ export const GALLERY_IMAGES: GalleryImage[] = [
   { src: mediaUrl("product/litsaber-charging-card.jpg"), alt: "Charge levels by color: red, orange, yellow, blue, then green when full" },
   { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-usbc.jpg", alt: "Litsaber USB-C charging port" },
   { src: mediaUrl("product/litsaber-specs-card.jpg"), alt: "Litsaber specs: 5.8 inches tall, 0.84 inches wide, 2 ounces, 800 mAh, USB-C" },
-  // Clips play in place on tap.
+  // Clips. ProductGallery shows these behind its videos tile.
   { type: "video", src: videoUrl("pdp/lightshow-pdp.mp4"), alt: "Litsaber light show" },
   { type: "video", src: videoUrl("pdp/unbox-pdp.mp4"), alt: "Litsaber unboxing" },
   { type: "video", src: videoUrl("pdp/litsaber-pdp.mp4"), alt: "Litsaber in action" },

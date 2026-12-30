@@ -174,7 +174,6 @@ export default function HolidayHero() {
 
         <Link
           href={HOLIDAY_HERO.cta.href}
-          data-buy-cta
           onClick={() => track(EVENTS.cta_clicked, { cta: "hero_holiday_shop_now" })}
           className="flex items-center justify-center self-stretch lg:self-start h-[54px] lg:h-16 px-14 rounded-sm bg-cta text-text-primary font-label font-bold text-[14px] lg:text-label tracking-[0.16em] uppercase shadow-glow-cta transition-all duration-200 ease-in-out hover:-translate-y-px hover:shadow-glow-cta-hover active:opacity-80"
         >

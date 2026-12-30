@@ -1855,6 +1855,10 @@ The replatformed site had no sitemap and no robots.txt at all: `/sitemap.xml` 40
 - robots.txt and sitemap.xml skip maintenance mode in the middleware, so crawlers never get the maintenance page in their place.
 - No image entries: Next 14.2's sitemap API has no `images` field (it arrived in 15), and the product photos are already discoverable on-page.
 
+### PostHog SDK bump: 1.438.21 to 1.447.3 (2026-11-07)
+
+PostHog's SDK Health page flagged the Web SDK as outdated: 1.438.21 had captured more than 20% of events in the last seven days, with 1.447.3 the latest release. The bump is routine but worth a note on how it is checked, since the site configures posthog-js unusually (deferred import after the page settles, `before_send` filters, `capture_pageview: "history_change"`, `internal_or_test_user_hostname`, `disable_surveys`). All of those are typed options, so `tsc --noEmit` is the real compatibility check: a renamed or removed option fails the build rather than silently doing nothing. posthog-node moved 5.57.1 to 5.63.1 in the same commit so the server-side webhook mirror stays on a current client. tsc, vitest (364 tests), lint and `next build` all pass. The version PostHog reports lags a deploy by however long old tabs stay open, so the dashboard keeps showing 1.438.21 for a while after this ships.
+
 ---
 
 ### Meta Pixel for the ad launch (2026-11-15)
@@ -2058,6 +2062,36 @@ list it. Shipping moved to order value: $6.99 under $50, free at $50+. ADR-013.
   and secret for a 24-hour token (client credentials grant), caches it, renews
   it five minutes early and retries once on a 401. One app now covers checkout
   and stock; uninstalling it would stop both.
+
+### Product page redesign prototype at /shop/litsaber-og-v2 (2026-12-28)
+
+Matt's brief: a shorter gallery, then feature sections in live text instead of
+28 plain photos. Built at a separate noindex route; the live page is unchanged.
+
+- **Slots, not a copy.** The buy box lives inside `ProductDisplay`. Copying it
+  would have forked pack selection and analytics, so the shared components took
+  optional props (galleryItems, details, items, rows) whose defaults are the
+  live page. The live page's server-rendered markup was compared before and
+  after and is identical.
+- **The first comparison lied.** An old server still held the port, so the old
+  build was compared with itself. Check the raw HTML differs (build hashes)
+  before trusting "identical".
+- **Numbers** for the new page live in `lib/productSpecs.ts`. Charge time, color
+  count and capacity are marked TODO(confirm).
+- **Gallery filter, three tries.** All/Photos/Videos tabs on the rail fought with
+  scrolling it, and tabs on top added a row. Matt pointed at Amazon: the rail now
+  ends in a "4 VIDEOS" tile that swaps the set. The six spec pills are off here.
+- **One product section, not three (2026-12-30).** The videos tile and the
+  spec-pill removal first shipped as prototype-only props, so the homepage did
+  not match. They now live in `ProductGallery` and `ProductDisplay`, which the
+  homepage, the live product page and the prototype all render. The prototype
+  only swaps in its own photo list and copy.
+- **Sticky buy bar removed (2026-12-30, Matt's call).** The mobile Add to Cart
+  bar is gone from the homepage and product pages, with its footer padding and
+  the `home_strip` / `pdp_sticky` analytics sources. Mobile add-to-cart rate
+  is the number to watch after this ships.
+- **Open:** the brief's copy uses words the 2026-11-15 ad-review sweep banned
+  ("vape", "carts", "rosin", "vapor", "cloud"). Settle before it goes live.
 
 ### PDP gallery follows the Figma "Website" column (2026-12-29)
 

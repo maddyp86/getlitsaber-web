@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
 import StatBar from "@/components/home/StatBar";
-import StickyBuyBar from "@/components/product/StickyBuyBar";
 import BeSeen from "@/components/home/BeSeen/BeSeen";
 import ThreeModes from "@/components/home/ThreeModes/ThreeModes";
 import PartyVideo from "@/components/home/PartyVideo/PartyVideo";
@@ -29,8 +28,6 @@ export default async function HomePage() {
   // Holiday hero or the regular hero: one switch (lib/campaign). The regular
   // <Hero /> is untouched and comes back the moment the campaign is off.
   const [campaign, { offers }] = await Promise.all([getActiveCampaign(), getLitsaberOffers()]);
-  // Buy UI shows when Shopify says a pack can be sold (always in local dev).
-  const single = offers.find((o) => o.id === "single") ?? offers[0];
 
   return (
     <>
@@ -77,12 +74,6 @@ export default async function HomePage() {
           <LazyMount minHeight="400px">
             <WholesaleCTABanner />
           </LazyMount>
-      {/* Mobile homepage buy bar: slides up once the hero's Get Yours scrolls
-          away and hides again at the buy section. Replaced an inline strip under
-          the stat bar that read as a bolted-on card in the hero band. */}
-      {single.available && (
-        <StickyBuyBar offer={single} source="home_strip" detailsHref="/shop/litsaber-og" />
-      )}
     </>
   );
 }

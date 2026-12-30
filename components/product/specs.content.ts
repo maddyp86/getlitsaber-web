@@ -1,5 +1,5 @@
-// The six spec pills, shared by the homepage hero and the PDP so the two can
-// never drift. USB-C and 510 thread are deliberately not here: they live in the
+// The six spec pills in the homepage hero. They came off the product section
+// (homepage and PDP) 2026-12-30, Matt's call. USB-C and 510 thread are deliberately not here: they live in the
 // PDP Tech Specs accordion and on /the-tech for compatibility shoppers.
 // Labels locked 2026-10-06 (Matt). Confirmed materials: aluminum, brass,
 // plastic and silicone. There is no steel in the device. Never name the LED chip brand in

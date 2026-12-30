@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SPEC_PILLS } from "./specs.content";
 import { SPEC_PILLS as HERO_SPEC_PILLS } from "@/components/home/hero.content";
-import { SPEC_PILLS as PDP_SPEC_PILLS } from "./productdisplay.content";
 import { ACCORDION_ITEMS } from "./accordion.content";
 
 describe("spec pills", () => {
@@ -16,9 +15,8 @@ describe("spec pills", () => {
     ]);
   });
 
-  it("are shared by the hero and the PDP", () => {
+  it("are what the hero shows", () => {
     expect(HERO_SPEC_PILLS).toBe(SPEC_PILLS);
-    expect(PDP_SPEC_PILLS).toBe(SPEC_PILLS);
   });
 
   it("leave USB-C and 510 thread to the Tech Specs, which still list them", () => {
