@@ -124,7 +124,7 @@ type FunnelEvents = {
 };
 
 /** Every surface that can add Silver to the cart. */
-export type AddSource = "homepage_buy" | "pdp" | "home_strip" | "pdp_sticky";
+export type AddSource = "homepage_buy" | "pdp";
 
 /** Buy-path CTAs, tracked on click so homepage -> PDP reach is measurable. */
 export type CtaId =
@@ -132,7 +132,6 @@ export type CtaId =
   | "hero_holiday_shop_now"
   | "hero_see_motion"
   | "hero_spec_pill"
-  | "home_strip_details"
   | "nav_shop";
 
 export type PayloadFor<E extends keyof FunnelEvents> = FunnelEvents[E];

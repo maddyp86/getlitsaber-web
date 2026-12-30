@@ -18,7 +18,7 @@ export const ADD_FAILED_MESSAGE = "Couldn't add to cart. Check your connection a
 
 /**
  * Shared add-to-cart used by every buy surface (PDP selector, homepage buy
- * section, sticky bar), so they all open the drawer and track identically.
+ * section), so they all open the drawer and track identically.
  * Adds `packs` of the offer: the 2-Pack variant, or the Single.
  */
 export function useAddToCart({ offer, source }: UseAddToCartOptions) {

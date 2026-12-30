@@ -2063,6 +2063,36 @@ list it. Shipping moved to order value: $6.99 under $50, free at $50+. ADR-013.
   it five minutes early and retries once on a 401. One app now covers checkout
   and stock; uninstalling it would stop both.
 
+### Product page redesign prototype at /shop/litsaber-og-v2 (2026-12-28)
+
+Matt's brief: a shorter gallery, then feature sections in live text instead of
+28 plain photos. Built at a separate noindex route; the live page is unchanged.
+
+- **Slots, not a copy.** The buy box lives inside `ProductDisplay`. Copying it
+  would have forked pack selection and analytics, so the shared components took
+  optional props (galleryItems, details, items, rows) whose defaults are the
+  live page. The live page's server-rendered markup was compared before and
+  after and is identical.
+- **The first comparison lied.** An old server still held the port, so the old
+  build was compared with itself. Check the raw HTML differs (build hashes)
+  before trusting "identical".
+- **Numbers** for the new page live in `lib/productSpecs.ts`. Charge time, color
+  count and capacity are marked TODO(confirm).
+- **Gallery filter, three tries.** All/Photos/Videos tabs on the rail fought with
+  scrolling it, and tabs on top added a row. Matt pointed at Amazon: the rail now
+  ends in a "4 VIDEOS" tile that swaps the set. The six spec pills are off here.
+- **One product section, not three (2026-12-30).** The videos tile and the
+  spec-pill removal first shipped as prototype-only props, so the homepage did
+  not match. They now live in `ProductGallery` and `ProductDisplay`, which the
+  homepage, the live product page and the prototype all render. The prototype
+  only swaps in its own photo list and copy.
+- **Sticky buy bar removed (2026-12-30, Matt's call).** The mobile Add to Cart
+  bar is gone from the homepage and product pages, with its footer padding and
+  the `home_strip` / `pdp_sticky` analytics sources. Mobile add-to-cart rate
+  is the number to watch after this ships.
+- **Open:** the brief's copy uses words the 2026-11-15 ad-review sweep banned
+  ("vape", "carts", "rosin", "vapor", "cloud"). Settle before it goes live.
+
 ## Open Questions (rolling)
 
 **Build-Phase-3 remainder — RESOLVED (built in the Commerce phases; Phase 3 handoff verified):**
