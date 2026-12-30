@@ -2,20 +2,20 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { trackWhenReady, EVENTS } from "@/lib/analytics/events";
-import { PRODUCT_TITLE, PRODUCT_SUBTITLE, SPEC_PILLS } from "./productdisplay.content";
+import { PRODUCT_TITLE, PRODUCT_SUBTITLE, type GalleryImage } from "./productdisplay.content";
 import { quoteOffer } from "@/lib/cart/offers";
 import { PACK_ORDER, type PackId, type PackOffer } from "@/lib/cart/catalog";
 import { viewContent, whenMetaPixelReady } from "@/lib/metaPixel";
 import MsrpPrice from "@/components/primitives/MsrpPrice";
 import { useCampaign } from "@/lib/campaign/CampaignProvider";
-import GalleryBlock from "./GalleryBlock";
+import ProductGallery from "./ProductGallery";
 import GalleryErrorBoundary from "./GalleryErrorBoundary";
 import StyleSelector from "./StyleSelector";
 import BundleAndCTA from "./BundleAndCTA";
 import WaitlistCard from "./WaitlistCard";
 import StickyBuyBar from "./StickyBuyBar";
 import DescriptionSection from "./DescriptionSection";
-import ProductAccordion, { ACCORDION_OPEN_EVENT } from "./ProductAccordion";
+import ProductAccordion from "./ProductAccordion";
 
 const OFFER_STORAGE_KEY = "litsaber_offer_pack";
 
@@ -23,10 +23,8 @@ interface ProductDisplayProps {
   /** Single and 2-Pack, resolved against Shopify (lib/cart/catalog.ts). */
   offers: PackOffer[];
   surface: "homepage_buy" | "pdp";
-  /** Replaces the regular gallery (the /shop/litsaber-og-v2 prototype). */
-  gallery?: ReactNode;
-  /** False hides the spec pills. */
-  showPills?: boolean;
+  /** Replaces the regular gallery images (the /shop/litsaber-og-v2 prototype). */
+  galleryItems?: GalleryImage[];
   /** Replaces the description and accordion under the buy box. */
   details?: ReactNode;
 }
@@ -38,12 +36,10 @@ function isPackId(value: string | null): value is PackId {
 export default function ProductDisplay({
   offers,
   surface,
-  gallery,
-  showPills = true,
+  galleryItems,
   details,
 }: ProductDisplayProps) {
   const campaign = useCampaign();
-  const [activeThumb, setActiveThumb] = useState(0);
   const [activeStyle, setActiveStyle] = useState<"silver" | "gold">("silver");
   const [selectedPack, setSelectedPack] = useState<PackId>("single");
   const available = offers.some((o) => o.available);
@@ -131,7 +127,7 @@ export default function ProductDisplay({
         style={{ gap: "20px" }}
       >
         <GalleryErrorBoundary>
-          {gallery ?? <GalleryBlock activeThumb={activeThumb} onThumbClick={setActiveThumb} />}
+          <ProductGallery items={galleryItems} />
         </GalleryErrorBoundary>
       </div>
 
@@ -180,31 +176,6 @@ export default function ProductDisplay({
               />
             </p>
           </div>
-
-          {/* Spec pills — 2 rows × 3, rectangular (no border radius). The cyan
-              border reads as interactive, and session review showed people
-              tapping them expecting detail, so they now open the Tech Specs
-              accordion instead of being dead. */}
-          {showPills && (
-            <div className="grid grid-cols-3 gap-2 w-full">
-              {SPEC_PILLS.map((pill) => (
-                <button
-                  key={pill}
-                  type="button"
-                  onClick={() =>
-                    window.dispatchEvent(
-                      new CustomEvent(ACCORDION_OPEN_EVENT, { detail: { id: "specs" } })
-                    )
-                  }
-                  aria-label={`${pill} — see full tech specs`}
-                  className="font-label text-label text-accent-cyan border border-accent-cyan/20 text-center px-3 flex items-center justify-center cursor-pointer touch-manipulation transition-colors hover:border-accent-cyan/50 active:opacity-80"
-                  style={{ minHeight: "35px", fontSize: "12px" }}
-                >
-                  {pill}
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* Available Styles */}
           <StyleSelector activeStyle={activeStyle} onStyleChange={setActiveStyle} />

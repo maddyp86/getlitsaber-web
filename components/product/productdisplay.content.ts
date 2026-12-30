@@ -6,8 +6,6 @@ import type { PackId } from "@/lib/cart/catalog";
 export const PRODUCT_TITLE = "LITSABER OG";
 export const PRODUCT_SUBTITLE = "The Interactive 510 Battery";
 
-export { SPEC_PILLS } from "./specs.content";
-
 export interface StyleOption {
   id: "silver" | "gold";
   label: string;

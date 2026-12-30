@@ -1,39 +1,49 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNearViewportAfterLoad } from "@/lib/useNearViewportAfterLoad";
-import GalleryBlock from "../GalleryBlock";
-import { V2_PHOTOS, V2_VIDEOS } from "./content";
+import GalleryBlock from "./GalleryBlock";
+import type { GalleryImage } from "./productdisplay.content";
+import { useGalleryImages } from "./useGalleryImages";
 
-const SETS = { photos: V2_PHOTOS, videos: V2_VIDEOS };
-type SetId = keyof typeof SETS;
+type SetId = "photos" | "videos";
 
 /**
- * The live gallery viewer over a shorter list. The rail shows the photos; its
- * last tile swaps them for the videos, and then swaps back.
+ * The product gallery, the same on the homepage and the product page. The rail
+ * shows the photos; its last tile swaps them for the videos, and then swaps
+ * back. `items` replaces the regular list; pass a stable reference.
  */
-export default function GalleryV2() {
+export default function ProductGallery({ items }: { items?: GalleryImage[] }) {
+  // The regular gallery, plus any campaign images (lib/campaign) while one is on.
+  const regular = useGalleryImages();
+  const all = items ?? regular;
+  const sets = useMemo(
+    () => ({
+      photos: all.filter((item) => item.type !== "video"),
+      videos: all.filter((item) => item.type === "video"),
+    }),
+    [all]
+  );
   const [shown, setShown] = useState<SetId>("photos");
   // Each set keeps its place, so coming back lands on the same item.
   const [active, setActive] = useState<Record<SetId, number>>({ photos: 0, videos: 0 });
   // The tile's preview frame waits for page load, so it never competes with the lead photo.
   const [tileRef, tileReady] = useNearViewportAfterLoad();
   const other: SetId = shown === "photos" ? "videos" : "photos";
-  const preview = SETS[other][0];
+  const preview = sets[other][0];
 
   return (
     <GalleryBlock
       activeThumb={active[shown]}
       onThumbClick={(i) => setActive((prev) => ({ ...prev, [shown]: i }))}
-      images={SETS[shown]}
-      playOnThumbTap={false}
+      images={sets[shown]}
       railFooter={
         <button
           ref={tileRef}
           type="button"
           onClick={() => setShown(other)}
-          aria-label={`Show ${SETS[other].length} ${other}`}
+          aria-label={`Show ${sets[other].length} ${other}`}
           className="group flex w-[60px] flex-col items-center gap-1 cursor-pointer touch-manipulation"
         >
           <span className="relative block h-[60px] w-[60px] overflow-hidden rounded-md border border-accent-cyan-alpha-50 bg-surface-card-deep transition-colors group-hover:border-accent-cyan">
@@ -64,7 +74,7 @@ export default function GalleryV2() {
             )}
           </span>
           <span className="whitespace-nowrap font-label text-[11px] leading-tight uppercase text-text-secondary group-hover:text-accent-cyan">
-            {SETS[other].length} {other}
+            {sets[other].length} {other}
           </span>
         </button>
       }

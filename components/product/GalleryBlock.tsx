@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { createPortal, flushSync } from "react-dom";
-import { useGalleryImages } from "./useGalleryImages";
+import { createPortal } from "react-dom";
 import type { GalleryImage } from "./productdisplay.content";
 import { useSwipe } from "@/lib/useSwipe";
 import { usePinch, type PinchView } from "@/lib/usePinch";
@@ -12,12 +11,10 @@ import { dragOrigin, DRAG_SLOP_PX, handoffView, PINCH_COMMIT_ZOOM, type ZoomOrig
 interface GalleryBlockProps {
   activeThumb: number;
   onThumbClick: (i: number) => void;
-  /** Replaces the regular gallery images. Pass a stable reference, not a new array per render. */
-  images?: GalleryImage[];
+  /** Pass a stable reference, not a new array per render. */
+  images: GalleryImage[];
   /** A tile after the last thumbnail. It stays in view while the thumbnails scroll. */
-  railFooter?: ReactNode;
-  /** When false, tapping a video thumbnail only selects the clip; the play button starts it. */
-  playOnThumbTap?: boolean;
+  railFooter: ReactNode;
 }
 
 type VideoState = "idle" | "loading" | "playing" | "error";
@@ -41,13 +38,9 @@ const ARROW_CLASS =
 export default function GalleryBlock({
   activeThumb,
   onThumbClick,
-  images,
+  images: GALLERY_IMAGES,
   railFooter,
-  playOnThumbTap = true,
 }: GalleryBlockProps) {
-  // The regular gallery, plus any campaign images (lib/campaign) while one is on.
-  const regularImages = useGalleryImages();
-  const GALLERY_IMAGES = images ?? regularImages;
   const total = GALLERY_IMAGES.length;
   const active = GALLERY_IMAGES[activeThumb] ?? GALLERY_IMAGES[0];
   const activeIsVideo = active.type === "video";
@@ -117,18 +110,6 @@ export default function GalleryBlock({
   // Swipe on the main viewer (touch only). Off while a clip is playing, so
   // scrubbing the native seek bar never changes the slide.
   const swipe = useSwipe((dir) => (dir === "left" ? next() : prev()), videoState !== "playing");
-
-  function selectThumb(i: number) {
-    const target = GALLERY_IMAGES[i];
-    if (target?.type !== "video" || !playOnThumbTap) {
-      onThumbClick(i);
-      return;
-    }
-    // Render the clip synchronously so play() runs inside this tap: the clips
-    // have sound, and browsers only allow unmuted playback from a user gesture.
-    flushSync(() => onThumbClick(i));
-    playVideo();
-  }
 
   // Thumbnails are the original photos (up to 14MB; image optimization is off
   // site-wide), so each tile loads only once it is actually visible in the
@@ -392,14 +373,12 @@ export default function GalleryBlock({
         (i) => i >= 0 && i !== activeThumb && GALLERY_IMAGES[i]?.type !== "video"
       );
 
-  // Thumbnail strip. A video thumbnail shows a play icon, so tapping it
-  // selects AND plays the clip.
+  // Thumbnail strip. Tapping a video thumbnail only selects the clip; the play
+  // button in the viewer starts it.
   const strip = (
     <div
       ref={stripRef}
-      className={`flex flex-row gap-2 overflow-x-auto pb-1 ${
-        railFooter ? "min-w-0 lg:min-h-0" : "lg:absolute lg:left-0 lg:inset-y-0"
-      } lg:w-[68px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0`}
+      className="flex flex-row gap-2 overflow-x-auto pb-1 min-w-0 lg:min-h-0 lg:w-[68px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0"
       style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,255,255,0.2) transparent" }}
     >
       {GALLERY_IMAGES.map((img, i) => (
@@ -407,8 +386,8 @@ export default function GalleryBlock({
           key={img.src}
           type="button"
           data-thumb={i}
-          onClick={() => selectThumb(i)}
-          aria-label={img.type === "video" ? `${playOnThumbTap ? "Play" : "Show"} video: ${img.alt}` : img.alt}
+          onClick={() => onThumbClick(i)}
+          aria-label={img.type === "video" ? `Show video: ${img.alt}` : img.alt}
           aria-current={i === activeThumb ? "true" : undefined}
           className={`relative shrink-0 w-[60px] h-[60px] rounded-md overflow-hidden bg-surface-card-deep cursor-pointer transition-all duration-200 touch-manipulation ${
             i === activeThumb
@@ -576,14 +555,10 @@ export default function GalleryBlock({
         </button>
       </div>
 
-      {railFooter ? (
-        <div className="flex flex-row items-start gap-2 lg:absolute lg:left-0 lg:inset-y-0 lg:flex-col">
-          {strip}
-          <div className="shrink-0">{railFooter}</div>
-        </div>
-      ) : (
-        strip
-      )}
+      <div className="flex flex-row items-start gap-2 lg:absolute lg:left-0 lg:inset-y-0 lg:flex-col">
+        {strip}
+        <div className="shrink-0">{railFooter}</div>
+      </div>
     </div>
 
       {/* Lightbox: full-screen view of the active still image. Tap the image to

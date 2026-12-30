@@ -2066,7 +2066,7 @@ Matt's brief: a shorter gallery, then feature sections in live text instead of
 
 - **Slots, not a copy.** The buy box lives inside `ProductDisplay`. Copying it
   would have forked pack selection and analytics, so the shared components took
-  optional props (gallery, showPills, details, items, rows) whose defaults are the
+  optional props (galleryItems, details, items, rows) whose defaults are the
   live page. The live page's server-rendered markup was compared before and
   after and is identical.
 - **The first comparison lied.** An old server still held the port, so the old
@@ -2077,6 +2077,11 @@ Matt's brief: a shorter gallery, then feature sections in live text instead of
 - **Gallery filter, three tries.** All/Photos/Videos tabs on the rail fought with
   scrolling it, and tabs on top added a row. Matt pointed at Amazon: the rail now
   ends in a "4 VIDEOS" tile that swaps the set. The six spec pills are off here.
+- **One product section, not three (2026-12-30).** The videos tile and the
+  spec-pill removal first shipped as prototype-only props, so the homepage did
+  not match. They now live in `ProductGallery` and `ProductDisplay`, which the
+  homepage, the live product page and the prototype all render. The prototype
+  only swaps in its own photo list and copy.
 - **Open:** the brief's copy uses words the 2026-11-15 ad-review sweep banned
   ("vape", "carts", "rosin", "vapor", "cloud"). Settle before it goes live.
 

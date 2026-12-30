@@ -103,10 +103,6 @@ export const V2_GALLERY: GalleryImage[] = [
   fromLive("unbox-pdp.mp4"),
 ];
 
-/** The rail shows one set at a time. Built once: GalleryBlock needs stable arrays. */
-export const V2_PHOTOS = V2_GALLERY.filter((img) => img.type !== "video");
-export const V2_VIDEOS = V2_GALLERY.filter((img) => img.type === "video");
-
 // ─── Sections ────────────────────────────────────────────────────────────────
 
 export const KEY_FEATURES = {
