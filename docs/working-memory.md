@@ -2059,6 +2059,12 @@ list it. Shipping moved to order value: $6.99 under $50, free at $50+. ADR-013.
   it five minutes early and retries once on a 401. One app now covers checkout
   and stock; uninstalling it would stop both.
 
+### PDP gallery follows the Figma "Website" column (2026-12-29)
+
+- 17 new square images (3413px) uploaded to Blob under `images/product/litsaber-*.jpg`. `GALLERY_IMAGES` now opens with the 22 images in the "Website" column of the TikTok Shop Images Figma file, in that order (17 new, 5 already on the site), then the four clips, then the earlier photos.
+- Checking that a name is free with a HEAD request right before uploading it left a cached 404 at the edge: three good uploads looked missing for under a minute. List the store instead, or recheck before re-uploading.
+- Open before release: the voltage card prints red as 2.4V (it is 3.2V), the overview card says 10 modes (there are 3), and the breath card has two typos. The voltage, breath, controls and 510 cards also print words the ad-review sweep bans. The copy test reads text files, so it cannot catch words inside an image. Fixed versions need new filenames.
+
 ## Open Questions (rolling)
 
 **Build-Phase-3 remainder — RESOLVED (built in the Commerce phases; Phase 3 handoff verified):**
