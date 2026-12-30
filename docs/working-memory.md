@@ -2082,6 +2082,10 @@ Matt's brief: a shorter gallery, then feature sections in live text instead of
   not match. They now live in `ProductGallery` and `ProductDisplay`, which the
   homepage, the live product page and the prototype all render. The prototype
   only swaps in its own photo list and copy.
+- **Sticky buy bar removed (2026-12-30, Matt's call).** The mobile Add to Cart
+  bar is gone from the homepage and product pages, with its footer padding and
+  the `home_strip` / `pdp_sticky` analytics sources. Mobile add-to-cart rate
+  is the number to watch after this ships.
 - **Open:** the brief's copy uses words the 2026-11-15 ad-review sweep banned
   ("vape", "carts", "rosin", "vapor", "cloud"). Settle before it goes live.
 

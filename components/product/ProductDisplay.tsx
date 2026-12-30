@@ -13,7 +13,6 @@ import GalleryErrorBoundary from "./GalleryErrorBoundary";
 import StyleSelector from "./StyleSelector";
 import BundleAndCTA from "./BundleAndCTA";
 import WaitlistCard from "./WaitlistCard";
-import StickyBuyBar from "./StickyBuyBar";
 import DescriptionSection from "./DescriptionSection";
 import ProductAccordion from "./ProductAccordion";
 
@@ -42,7 +41,6 @@ export default function ProductDisplay({
   const campaign = useCampaign();
   const [activeStyle, setActiveStyle] = useState<"silver" | "gold">("silver");
   const [selectedPack, setSelectedPack] = useState<PackId>("single");
-  const available = offers.some((o) => o.available);
   const single = offers.find((o) => o.id === "single") ?? offers[0];
   // The selected pack, or the first one that can be sold.
   const selectedOffer =
@@ -201,10 +199,6 @@ export default function ProductDisplay({
             </>
           )}
         </div>
-
-      {surface === "pdp" && available && activeStyle === "silver" && (
-        <StickyBuyBar offer={selectedOffer} source="pdp_sticky" />
-      )}
     </div>
   );
 }

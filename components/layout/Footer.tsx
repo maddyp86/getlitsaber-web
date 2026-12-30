@@ -24,9 +24,6 @@ const BRAND_LINKS = [
 
 export default function Footer() {
   return (
-    // has-sticky-buy: the mobile buy bar (StickyBuyBar) adds this to <body>
-    // while it is showing, and globals.css pads the footer so the copyright
-    // and policy links are not hidden under the bar.
     <footer className="bg-background-primary"
       style={{ background: "linear-gradient(180deg, #150C2D 0%, #000 100%)" }}
       >

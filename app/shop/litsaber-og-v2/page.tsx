@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getLitsaberOffers } from "@/lib/shopify/queries";
 import ProductDisplay from "@/components/product/ProductDisplay";
 import ComparisonTable from "@/components/product/ComparisonTable";
@@ -17,6 +18,9 @@ export const metadata: Metadata = {
 };
 
 export default async function PDPV2Page() {
+  // Previews only: placeholders, unconfirmed specs and copy pending ad review.
+  if (process.env.VERCEL_ENV === "production") notFound();
+
   const { offers } = await getLitsaberOffers();
 
   return (
