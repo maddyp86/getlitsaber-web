@@ -101,7 +101,7 @@ export const GALLERY_IMAGES: GalleryImage[] = [
   { src: mediaUrl("product/litsaber-10-colors-card.jpg"), alt: "Ten Litsabers in a row, one in each color" },
   { src: mediaUrl("product/litsaber-light-effects.jpg"), alt: "Litsaber held close, glowing red, white and blue" },
   { src: mediaUrl("product/litsaber-510-compatible-card.jpg"), alt: "Litsaber with a 510 cartridge threaded on top, and the sizes it fits" },
-  { src: mediaUrl("product/litsaber-voltage-card.jpg"), alt: "The three voltage settings, shown in green, blue and red" },
+  { src: mediaUrl("product/voltage-card.jpg"), alt: "The three voltage settings: 2.4V green, 2.8V blue and 3.2V red" },
   { src: mediaUrl("product/litsaber-controls-card.jpg"), alt: "Litsaber button close-up with a list of what each click does" },
   { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-button.jpg", alt: "Litsaber button detail" },
   { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber_multi.jpg", alt: "Litsaber standing upright, lit in a rainbow of colors" },

@@ -499,6 +499,10 @@ export default function GalleryBlock({ activeThumb, onThumbClick }: GalleryBlock
           ))}
         </div>
 
+        {/* Light edge, drawn over the photo: many are near-black and would
+            otherwise melt into the page. */}
+        <div aria-hidden="true" className="absolute inset-0 rounded-[inherit] border border-white/50 pointer-events-none" />
+
         <button type="button" onClick={prev} aria-label="Previous image" className={`${ARROW_CLASS} left-3`}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6" />
@@ -529,7 +533,7 @@ export default function GalleryBlock({ activeThumb, onThumbClick }: GalleryBlock
             className={`relative shrink-0 w-[60px] h-[60px] rounded-md overflow-hidden bg-surface-card-deep cursor-pointer transition-all duration-200 touch-manipulation ${
               i === activeThumb
                 ? "border-2 border-accent-cyan brightness-100"
-                : "brightness-50 hover:brightness-100"
+                : "border border-white/80 brightness-50 hover:brightness-100"
             }`}
           >
             {img.type === "video" ? (
