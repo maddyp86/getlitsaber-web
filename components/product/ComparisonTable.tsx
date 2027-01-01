@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { COMPARISON } from "./productdisplay.content";
 
-/** Litsaber vs. a typical light-up 510 battery. Never names a competitor. */
+/** Litsaber vs. a typical light-up battery. Never names a competitor. */
 export default function ComparisonTable({
   rows = COMPARISON.rows,
 }: {

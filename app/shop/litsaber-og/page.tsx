@@ -9,7 +9,7 @@ import { REVIEWS_ENABLED } from "@/lib/reviews";
 import { getActiveCampaign } from "@/lib/campaign/getActiveCampaign";
 
 const PDP_DESCRIPTION =
-  "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. 2-Pack $69.99, MSRP $99.98, ships free.";
+  "Litsaber OG, the interactive LED light-up battery stick. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. 2-Pack $69.99, MSRP $99.98, ships free.";
 
 // The description names the shipping offer, which a campaign changes
 // (lib/campaign), so metadata is resolved per request.
@@ -17,10 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const campaign = await getActiveCampaign();
   const description = campaign?.copy.pdpDescription ?? PDP_DESCRIPTION;
   return {
-    title: "Litsaber OG — The Interactive 510 Battery",
+    title: "Litsaber OG · Interactive LED Light-Up Battery Stick",
     description,
     openGraph: {
-      title: "Litsaber OG — The Interactive 510 Battery",
+      title: "Litsaber OG · Interactive LED Light-Up Battery Stick",
       description,
       url: "/shop/litsaber-og",
     },
