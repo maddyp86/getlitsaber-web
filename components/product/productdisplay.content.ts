@@ -4,7 +4,7 @@ import type { PackId } from "@/lib/cart/catalog";
 // mediaUrl still used for swatch SVGs below
 
 export const PRODUCT_TITLE = "LITSABER OG";
-export const PRODUCT_SUBTITLE = "The Interactive 510 Battery";
+export const PRODUCT_SUBTITLE = "Interactive LED Light-Up Battery Stick";
 
 export interface StyleOption {
   id: "silver" | "gold";
@@ -61,11 +61,11 @@ export const TRUST_LINE: ReadonlyArray<{ label: string; href?: string }> = [
 ];
 
 // ─── Comparison table ────────────────────────────────────────────────────────
-// Against "a typical light-up 510 battery". Never name a competitor here.
+// Against "a typical light-up battery". Never name a competitor here.
 
 export const COMPARISON = {
-  heading: "Litsaber vs. a typical light-up 510",
-  columns: ["Litsaber", "Typical light-up 510"] as const,
+  heading: "Litsaber vs. a typical light-up battery",
+  columns: ["Litsaber", "Typical light-up battery"] as const,
   rows: [
     { label: "Illumination", litsaber: "Full body, end to end", typical: "Single light ring" },
     { label: "Addressable LEDs", litsaber: "41", typical: "1 ring" },
@@ -98,7 +98,7 @@ export const GALLERY_IMAGES: GalleryImage[] = [
   { src: mediaUrl("product/litsaber-breath-performance-card.jpg"), alt: "Litsaber on its side, glowing cyan, with breath activation details" },
   { src: mediaUrl("product/litsaber-10-colors-card.jpg"), alt: "Ten Litsabers in a row, one in each color" },
   { src: mediaUrl("product/litsaber-light-effects.jpg"), alt: "Litsaber held close, glowing red, white and blue" },
-  { src: mediaUrl("product/litsaber-510-compatible-card.jpg"), alt: "Litsaber with a 510 cartridge threaded on top, and the sizes it fits" },
+  { src: mediaUrl("product/litsaber-510-compatible-card.jpg"), alt: "Litsaber with a cartridge threaded on top, and the sizes it fits" },
   { src: mediaUrl("product/voltage-card.jpg"), alt: "The three voltage settings: 2.4V green, 2.8V blue and 3.2V red" },
   { src: mediaUrl("product/litsaber-controls-card.jpg"), alt: "Litsaber button close-up with a list of what each click does" },
   { src: "https://0ku6zb3bovdlowuq.public.blob.vercel-storage.com/images/product/litsaber-button.jpg", alt: "Litsaber button detail" },
@@ -119,8 +119,10 @@ export const GALLERY_IMAGES: GalleryImage[] = [
   { type: "video", src: videoUrl("pdp/glowstick-pdp.mp4"), alt: "Litsaber glowstick mode" },
 ];
 
-export const DESCRIPTION_HEADING = "The 510 battery people walk over to ask about.";
-// TODO(copy review): rewrite pending approval. Replaces the Figma copy, which
-// used banned words and an off-brand weapon reference.
+// The description, Key Features, Specifications and box contents follow the
+// Shopify product description (2027-01-01, Matt's call), with one change: the
+// product page does not say "510". It says "standard thread" instead, so the
+// fit is still stated.
+export const DESCRIPTION_HEADING = "The LED battery people ask about.";
 export const DESCRIPTION_BODY =
-  "Designed for the night and built to outlast it. Litsaber is an interactive 510 battery with 41 LEDs that run the full length of the body and respond to every breath. Three modes, ten colors, and an 800 mAh cell that keeps the show going long after the set ends. Made for festivals, nightlife, concerts, and every moment worth showing off. A glowstick dies by sunrise. This doesn't.";
+  "Light up your next night out with Litsaber OG, an interactive LED battery that glows end to end. Bring it to raves and festivals, and pair it with standard-thread aroma cartridges. Built around light, interaction and personal expression, Litsaber adds a playful touch to your festival look.";

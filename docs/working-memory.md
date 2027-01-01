@@ -2101,6 +2101,14 @@ Matt's brief: a shorter gallery, then feature sections in live text instead of
 - The near-black images melted into the page, so the gallery viewer and thumbnails carry a thin light border.
 - The viewer arrows covered the words on the new cards, so they show only while a mouse is over the photo (or on keyboard focus). Touch screens swipe or tap thumbnails.
 
+### Product page copy follows Shopify, without "510" (2027-01-01)
+
+Matt asked for the product page to match the Shopify product description and to
+drop "510". The page says "standard thread" so the cartridge fit is still
+stated, and keeps the fit sizes Shopify leaves out. The homepage shares the
+product section, so its copy changed too; the hero, FAQ and contact page still
+say 510. `specs.test.ts` guards it. Cost to watch: search traffic on "510".
+
 ## Open Questions (rolling)
 
 **Build-Phase-3 remainder — RESOLVED (built in the Commerce phases; Phase 3 handoff verified):**

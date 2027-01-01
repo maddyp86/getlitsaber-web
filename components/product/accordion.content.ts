@@ -1,4 +1,3 @@
-import { COMPATIBILITY_STATEMENT } from "./specs.content";
 import { STANDARD_SHIPPING, REMOTE_SHIPPING, formatDisplayShipping } from "@/lib/shipping";
 
 export interface AccordionBullet {
@@ -31,71 +30,67 @@ export interface AccordionItem {
 export const ACCORDION_ITEMS: AccordionItem[] = [
   {
     id: "features",
-    title: "Product Features",
+    title: "Key Features",
     body: {
       type: "bullets",
       items: [
         {
-          lead: "Light-show first.",
-          text: "41 individually addressable LEDs respond to your breath in real time. The longer the breath, the brighter it builds. Built to be the thing the stranger across the bar walks over to ask about.",
+          lead: "41 addressable LEDs.",
+          text: "In Litsaber Mode the intensity builds with your breath in real time.",
         },
         {
-          // Plain words, the way the category talks about fit (2026-11-15).
-          lead: "Fits almost any 510 cartridge.",
-          text: COMPATIBILITY_STATEMENT,
+          lead: "Three light modes.",
+          text: "Glowstick for a steady glow, Litsaber for the cascading light effect, Stealth when you want none of it.",
         },
         {
-          lead: "Three modes.",
-          text: "Glowstick for the breathing glow. Litsaber for the cascading light effect. Stealth for when you don't want the show.",
+          lead: "800mAh, USB-C, full charge in under 75 minutes.",
+          text: "Aluminum body, brass internals, 5-color charge indicator.",
         },
         {
-          lead: "Built for the night.",
-          text: "800mAh cell. Full charge in under 75 minutes. USB-C, any cable. Built from aluminum, brass, plastic and silicone, with a foam diffuser inside.",
+          lead: "Fits almost any standard-thread cartridge.",
+          text: "4.0mm pin depth, tuned for 95 to 99% cartridge compatibility, 0.5g to 2g.",
         },
       ],
     },
   },
   {
     id: "specs",
-    title: "Tech Specs",
+    title: "Specifications",
     body: {
       type: "specs",
       groups: [
         {
           label: "LIGHTING",
           bullets: [
-            "41 individually-addressable LEDs",
-            "10 color options including white and rainbow",
+            "41 individually addressable LEDs",
+            "10 color options, including white and rainbow modes",
             "3 lighting modes: Glowstick, Litsaber, Stealth",
-            "Breath-responsive intensity (in Litsaber Mode)",
           ],
         },
         {
           label: "POWER",
           bullets: [
-            "800mAh cobalt cell (2 × 400mAh, 10500 format)",
+            "800mAh cobalt cell (2 x 400mAh, 10500 format)",
             "1.48Wh energy capacity",
             "300+ recharge cycles",
-            "300-second auto shut-off (Glowstick Mode)",
+            "300-second auto shut-off in Glowstick Mode",
           ],
         },
         {
           label: "TEMPERATURE",
           bullets: [
-            "3 adjustable voltage settings, color-coded",
-            "2.4V (green LED), low heat for thinner formulas",
-            "2.8V (blue LED), medium heat for most cartridges",
-            "3.2V (red LED), high heat for thicker formulas",
+            "3 adjustable voltage settings, color-coded: 2.4V, 2.8V, 3.2V",
+            "Pre-heat cycle for thicker formulas",
           ],
         },
         {
+          // Not in the Shopify description. Kept because it is the only place
+          // on this page a shopper can check that a cartridge fits.
           label: "CARTRIDGE COMPATIBILITY",
           bullets: [
-            "510-thread connection",
-            "4.0mm center pin depth",
+            "Standard thread, 4.0mm center pin depth",
             "Fits 10.5 to 14.5mm cartridge diameter",
             "Fits 0.5g to 2g cartridge capacity",
-            "95 to 99% compatibility rate",
           ],
         },
         {
@@ -110,17 +105,16 @@ export const ACCORDION_ITEMS: AccordionItem[] = [
         {
           label: "PHYSICAL",
           bullets: [
-            "21.3 × 20.3 × 147mm",
-            "56.5g (device) / 120g (with packaging)",
-            "Materials: aluminum, brass, plastic and silicone, with a foam diffuser inside",
+            "21.3 x 20.3 x 147mm",
+            "56.5g device weight",
+            "Aluminum body, brass internals, polycarbonate diffuser",
             "Dual activation: breath sensor + button",
           ],
         },
         {
           label: "SAFETY",
           bullets: [
-            "Overcharge, over-discharge, short-circuit, vibration, and drop protection",
-            "Auto-cutoff on a sustained breath, with a rainbow strobe finale",
+            "Auto-cutoff, overcharge, over-discharge, short-circuit, vibration and drop protection",
             "18+ only. Not for use with nicotine or e-liquid",
           ],
         },
@@ -135,7 +129,7 @@ export const ACCORDION_ITEMS: AccordionItem[] = [
       type: "prose",
       blocks: [
         { bullets: ["Litsaber OG", "Quick start guide", "QR code to the activation page"] },
-        { lead: "No charging cable.", text: "Any USB-C cable works, so use one you already have." },
+        { lead: "No charging cable.", text: "Any USB-C cable works. Aroma cartridges not included." },
       ],
     },
   },
@@ -203,7 +197,7 @@ export const ACCORDION_ITEMS: AccordionItem[] = [
       blocks: [
         {
           lead: "6-month limited warranty against manufacturing defects.",
-          text: 'From the date of purchase. We cover manufacturing defects, LED failures, charging issues, and anything that fails because we built it wrong. A defective device is replaced, not refunded. Read the full <a href="/policies/warranty" class="underline">warranty policy</a>.',
+          text: 'From the date of purchase. Covers LED failure, charging faults, and battery failure under normal use. A defective device is replaced, not refunded. Read the full <a href="/policies/warranty" class="underline">warranty policy</a>.',
         },
         {
           lead: "How to claim:",
