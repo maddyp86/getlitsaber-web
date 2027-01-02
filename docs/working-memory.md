@@ -2062,6 +2062,13 @@ list it. Shipping moved to order value: $6.99 under $50, free at $50+. ADR-013.
   and secret for a 24-hour token (client credentials grant), caches it, renews
   it five minutes early and retries once on a 401. One app now covers checkout
   and stock; uninstalling it would stop both.
+- **The nightly run was hiding a broken order step (found 2026-12-27).** The
+  resync had been proven live; the step that takes two Singles per 2-Pack had
+  not. Shopify has required `changeFromQuantity` on every
+  `inventoryAdjustQuantities` change since 2026-04, and ours left it out, so
+  the first 2-Pack sale would have failed and the nightly resync would have put
+  the sold pack back. Found with a zero-unit change on the live store, before
+  any order hit it. The test stand-in for Shopify now enforces the same rule.
 
 ### Product page redesign prototype at /shop/litsaber-og-v2 (2026-12-28)
 
