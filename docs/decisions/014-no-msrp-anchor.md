@@ -37,7 +37,9 @@ none was also inconsistent across channels.
 ## Consequences
 
 - TikTok Shop, Meta and the website now show the same prices with the same
-  reference: $39.99, and two-for-$69.99 against $79.98.
+  reference: $39.99, and two-for-$69.99 against $79.98. On the TikTok/Meta
+  product the $79.98 is the Shopify compare-at, which the TikTok app syncs as
+  the list price and TikTok verifies against a real two-Singles order.
 - A future real sale (a time-boxed deal) can strike the regular $39.99,
   because that price is provable. Raising the regular price back to $49.99
   would need real sales at $49.99 first; see TikTok's 90-day rule.

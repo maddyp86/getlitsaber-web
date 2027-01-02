@@ -2118,8 +2118,9 @@ August orders could not even be submitted. Matt: "we're never going to sell
 $49.99 anymore." The website had the same unprovable anchor, labeled MSRP, so
 it came out everywhere: Single shows $39.99 alone, 2-Pack shows ~~$79.98~~
 (two Singles) with no label. Shopify compare-at cleared on the web product;
-the TikTok/Meta product carries compare-at = price so the TikTok app syncs a
-verifiable list price.
+the TikTok/Meta product carries the same prices with compare-at $39.99 /
+$79.98 (the 2-Pack's as-Singles figure), which the TikTok app syncs as the list
+price; TikTok verifies it against order #1052 (2 x $39.99).
 
 ## Open Questions (rolling)
 
