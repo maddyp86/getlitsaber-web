@@ -165,7 +165,7 @@ export default function ProductDisplay({
               </div>
             )}
             <p data-testid="pdp-price" className="flex items-center flex-wrap gap-x-4 gap-y-1">
-              {/* Regular prices, anchored on MSRP. No saving tag (ADR-013). */}
+              {/* Regular prices. The 2-Pack shows its as-Singles price struck through; no label, no saving tag (ADR-014). */}
               <MsrpPrice
                 price={quote.price}
                 msrp={quote.msrp}

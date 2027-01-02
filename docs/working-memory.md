@@ -2109,6 +2109,19 @@ stated, and keeps the fit sizes Shopify leaves out. The homepage shares the
 product section, so its copy changed too; the hero, FAQ and contact page still
 say 510. `specs.test.ts` guards it. Cost to watch: search traffic on "510".
 
+## 2027-01-01 — MSRP dropped (ADR-014)
+
+TikTok Shop refused the $49.99 / $99.98 list prices as a strikethrough: its
+policy needs a sale at that price inside 90 days, and the last $49.99 order was
+Aug 21. The proof form's date picker greys out anything before Oct 4, so the
+August orders could not even be submitted. Matt: "we're never going to sell
+$49.99 anymore." The website had the same unprovable anchor, labeled MSRP, so
+it came out everywhere: Single shows $39.99 alone, 2-Pack shows ~~$79.98~~
+(two Singles) with no label. Shopify compare-at cleared on the web product;
+the TikTok/Meta product carries the same prices with compare-at $39.99 /
+$79.98 (the 2-Pack's as-Singles figure), which the TikTok app syncs as the list
+price; TikTok verifies it against order #1052 (2 x $39.99).
+
 ## Open Questions (rolling)
 
 **Build-Phase-3 remainder — RESOLVED (built in the Commerce phases; Phase 3 handoff verified):**

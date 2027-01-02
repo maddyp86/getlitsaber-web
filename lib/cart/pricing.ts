@@ -4,8 +4,8 @@
 // Pricing model (ADR-013, 2026-12-17, supersedes the per-unit floor of
 // ADR-009): two packs, each a Shopify variant with its own regular price.
 //
-//   Single  $39.99  MSRP $49.99
-//   2-Pack  $69.99  MSRP $99.98
+//   Single  $39.99
+//   2-Pack  $69.99  (vs $79.98 as two Singles, struck through; ADR-014)
 //
 // The pack definitions live in lib/cart/catalog.ts. Shopify is the source of
 // truth for charged amounts; this file mirrors it so the storefront never
@@ -24,7 +24,7 @@ export const MAX_QTY = 5;
 /** The Single's regular price. Fallback when no live Shopify price is passed in. */
 export const BASE_UNIT_PRICE = PACKS.single.price;
 
-/** MSRP for one unit. Display-only anchor, struck through and labeled MSRP. */
+/** Reference price for one unit: the Single's regular price (ADR-014). */
 export const MSRP_UNIT_PRICE = PACKS.single.msrp;
 
 function round2(value: number): number {

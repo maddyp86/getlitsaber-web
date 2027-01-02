@@ -39,7 +39,7 @@ beforeEach(() => {
     cartId: "gid://shopify/Cart/existing",
     checkoutUrl: "https://checkout.getlitsaber.com/cart/c/existing",
     items: [
-      { id: "line-1", variantId: VARIANT, sku: "LTS-OG-SLV", qty: 1, units: 1, title: "Litsaber OG — Silver", variantTitle: "Single", price: 39.99, msrp: 49.99, lineTotal: 39.99, image: "" },
+      { id: "line-1", variantId: VARIANT, sku: "LTS-OG-SLV", qty: 1, units: 1, title: "Litsaber OG — Silver", variantTitle: "Single", price: 39.99, msrp: 39.99, lineTotal: 39.99, image: "" },
     ],
   });
 });

@@ -58,21 +58,21 @@ describe("unitsForLines and skusForLines", () => {
 });
 
 describe("quoteOffer", () => {
-  it("quotes the Single at $39.99 against $49.99 MSRP, plus $6.99 shipping", () => {
-    expect(quoteOffer(SINGLE, null)).toEqual({ id: "single", price: 39.99, msrp: 49.99, shipping: 6.99 });
+  it("quotes the Single at $39.99 with no reference price above it, plus $6.99 shipping", () => {
+    expect(quoteOffer(SINGLE, null)).toEqual({ id: "single", price: 39.99, msrp: 39.99, shipping: 6.99 });
   });
 
-  it("quotes the 2-Pack at $69.99 against $99.98 MSRP, shipping free", () => {
-    expect(quoteOffer(TWO_PACK, null)).toEqual({ id: "two_pack", price: 69.99, msrp: 99.98, shipping: 0 });
+  it("quotes the 2-Pack at $69.99 against $79.98 as Singles, shipping free", () => {
+    expect(quoteOffer(TWO_PACK, null)).toEqual({ id: "two_pack", price: 69.99, msrp: 79.98, shipping: 0 });
   });
 
-  it("hides the MSRP anchor when the price is not below it", () => {
-    expect(showsMsrpAnchor(quoteOffer(SINGLE, null))).toBe(true);
-    expect(showsMsrpAnchor(quoteOffer({ ...SINGLE, price: 49.99 }, null))).toBe(false);
+  it("shows the struck reference price only when it is above the price", () => {
+    expect(showsMsrpAnchor(quoteOffer(TWO_PACK, null))).toBe(true);
+    expect(showsMsrpAnchor(quoteOffer(SINGLE, null))).toBe(false);
   });
 
   it("ships a Single free while a free-shipping campaign is on, at the same price", () => {
-    expect(quoteOffer(SINGLE, HOLIDAY_2026)).toEqual({ id: "single", price: 39.99, msrp: 49.99, shipping: 0 });
+    expect(quoteOffer(SINGLE, HOLIDAY_2026)).toEqual({ id: "single", price: 39.99, msrp: 39.99, shipping: 0 });
     expect(quoteOffer(TWO_PACK, HOLIDAY_2026).price).toBe(69.99);
   });
 });

@@ -140,7 +140,7 @@ export const HOLIDAY_2026: Campaign = {
     shippingLine: "Free US shipping · Ships within 2 business days",
     offerContents: { 1: "One Litsaber OG", 2: "Two Litsabers" },
     pdpDescription:
-      "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. Holiday Sale through Dec 17: Two Pack $69.99, free US shipping on every order.",
+      "Litsaber OG, the interactive 510 battery. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99. Holiday Sale through Dec 17: Two Pack $69.99, free US shipping on every order.",
   },
   // The Holiday Sale image was taken out of slot 1 on 2026-12-17 (Matt), so
   // the hand-held photo leads again and Key Features follows it.

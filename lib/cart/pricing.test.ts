@@ -14,9 +14,9 @@ import {
 import { SINGLE_SKU, TWO_PACK_SKU } from "./catalog";
 
 describe("pack prices (ADR-013)", () => {
-  it("prices a Single at $39.99 against a $49.99 MSRP", () => {
+  it("prices a Single at $39.99, the reference price being the same", () => {
     expect(BASE_UNIT_PRICE).toBe(39.99);
-    expect(MSRP_UNIT_PRICE).toBe(49.99);
+    expect(MSRP_UNIT_PRICE).toBe(39.99);
   });
 
   it("has no quantity discount: N of a pack cost N x its price", () => {

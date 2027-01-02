@@ -42,7 +42,7 @@ export type CartLine = {
   title: string;
   variantTitle: string; // "Single" / "2-Pack"
   price: number;        // regular price of one pack; for display and optimistic fallback only
-  msrp: number;         // MSRP of one pack, for the struck-through anchor
+  msrp: number;         // reference price of one pack (units as Singles), struck through when higher
   lineTotal: number;    // Shopify-provided discounted line total; seeded optimistically, overwritten on mutation response
   image: string;
 };

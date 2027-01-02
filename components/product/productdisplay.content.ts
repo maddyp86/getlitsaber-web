@@ -34,7 +34,8 @@ export const STYLE_OPTIONS: StyleOption[] = [
 // ─── Offers ──────────────────────────────────────────────────────────────────
 // Two packs, each its own Shopify variant (ADR-013). Prices come from Shopify
 // through lib/cart/catalog.ts; only copy lives here. No savings or
-// percentage tags: both prices are regular prices, anchored on MSRP.
+// percentage tags: both prices are regular prices. The 2-Pack shows what the
+// same two units cost as Singles, struck through, with no label (ADR-014).
 
 export interface OfferCopy {
   title: string;
@@ -46,7 +47,6 @@ export const OFFER_COPY: Record<PackId, OfferCopy> = {
   two_pack: { title: "2-Pack", badge: "Most popular" },
 };
 
-export const MSRP_LABEL = "MSRP";
 // No shipping or estimated total on the PDP (owner call 2026-12-17): the
 // sitewide bar states free shipping on $50+ and the cart shows the charge.
 

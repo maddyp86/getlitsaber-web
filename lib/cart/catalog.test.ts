@@ -14,9 +14,9 @@ const single: CatalogVariant = { id: "gid://shopify/ProductVariant/1", sku: SING
 const twoPack: CatalogVariant = { id: "gid://shopify/ProductVariant/2", sku: TWO_PACK_SKU, availableForSale: true, price: { amount: "69.99" } };
 
 describe("packs", () => {
-  it("defines the Single and the 2-Pack with MSRP at units x $49.99", () => {
-    expect(PACKS.single).toMatchObject({ sku: "LTS-OG-SLV", units: 1, price: 39.99, msrp: 49.99 });
-    expect(PACKS.two_pack).toMatchObject({ sku: "LTS-OG-SLV-2", units: 2, price: 69.99, msrp: 99.98 });
+  it("defines the Single and the 2-Pack with the reference price at units x $39.99", () => {
+    expect(PACKS.single).toMatchObject({ sku: "LTS-OG-SLV", units: 1, price: 39.99, msrp: 39.99 });
+    expect(PACKS.two_pack).toMatchObject({ sku: "LTS-OG-SLV-2", units: 2, price: 69.99, msrp: 79.98 });
   });
 
   it("looks packs up by SKU", () => {
@@ -38,12 +38,12 @@ describe("resolvePackOffers", () => {
   it("maps each pack to its own variant, one per line", () => {
     const [s, t] = resolvePackOffers([single, twoPack]);
     expect(s).toMatchObject({ id: "single", variantId: single.id, sku: SINGLE_SKU, lineQty: 1, units: 1, price: 39.99, available: true });
-    expect(t).toMatchObject({ id: "two_pack", variantId: twoPack.id, sku: TWO_PACK_SKU, lineQty: 1, units: 2, price: 69.99, msrp: 99.98, available: true });
+    expect(t).toMatchObject({ id: "two_pack", variantId: twoPack.id, sku: TWO_PACK_SKU, lineQty: 1, units: 2, price: 69.99, msrp: 79.98, available: true });
   });
 
   it("falls back to two Singles on one line before the 2-Pack variant exists", () => {
     const [, t] = resolvePackOffers([single]);
-    expect(t).toMatchObject({ id: "two_pack", variantId: single.id, sku: SINGLE_SKU, lineQty: 2, units: 2, price: 79.98, msrp: 99.98 });
+    expect(t).toMatchObject({ id: "two_pack", variantId: single.id, sku: SINGLE_SKU, lineQty: 2, units: 2, price: 79.98, msrp: 79.98 });
   });
 
   it("carries each variant's own availability", () => {

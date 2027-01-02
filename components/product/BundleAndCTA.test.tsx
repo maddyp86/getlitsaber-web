@@ -53,27 +53,29 @@ afterEach(() => {
 });
 
 describe("offer rendering", () => {
-  it("renders the Single at $39.99, then MSRP with $49.99 struck, and no shipping", () => {
+  it("renders the Single at $39.99 with no struck reference price and no shipping", () => {
     render(<Harness />);
     const single = within(screen.getByTestId("offer-single"));
     const price = single.getByTestId("price");
-    const msrp = single.getByTestId("msrp");
     expect(price.textContent).toBe("$39.99");
-    // The MSRP label is visible; only the amount is struck.
-    expect(msrp.textContent).toBe("MSRP $49.99");
-    expect(msrp.querySelector("s")?.textContent).toBe("$49.99");
-    expect(price.compareDocumentPosition(msrp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // $39.99 is the regular price; nothing is struck next to it (ADR-014).
+    expect(single.queryByTestId("msrp")).toBeNull();
+    expect(single.queryByText(/MSRP/)).toBeNull();
     // Shipping lives in the sitewide bar and the cart, not on the rows.
     expect(single.queryByText(/shipping/i)).toBeNull();
   });
 
-  it("renders the 2-Pack as Most popular at $69.99 against MSRP $99.98", () => {
+  it("renders the 2-Pack as Most popular at $69.99 against $79.98 as Singles, struck, unlabeled", () => {
     render(<Harness />);
     const pack = within(screen.getByTestId("offer-two_pack"));
     expect(pack.getByText("2-Pack")).toBeTruthy();
     expect(pack.getByText("Most popular")).toBeTruthy();
-    expect(pack.getByTestId("price").textContent).toBe("$69.99");
-    expect(pack.getByTestId("msrp").textContent).toBe("MSRP $99.98");
+    const price = pack.getByTestId("price");
+    const anchor = pack.getByTestId("msrp");
+    expect(price.textContent).toBe("$69.99");
+    expect(anchor.querySelector("s")?.textContent).toBe("$79.98");
+    expect(anchor.textContent).not.toMatch(/MSRP/);
+    expect(price.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(pack.queryByText(/shipping/i)).toBeNull();
   });
 
@@ -166,14 +168,14 @@ describe("offer rendering during a campaign", () => {
     );
   }
 
-  it("keeps both pack prices and MSRP anchors", () => {
+  it("keeps both pack prices and the 2-Pack reference price", () => {
     render(<CampaignHarness />);
     const single = within(screen.getByTestId("offer-single"));
     const pack = within(screen.getByTestId("offer-two_pack"));
     expect(single.getByTestId("price").textContent).toBe("$39.99");
-    expect(single.getByTestId("msrp").textContent).toBe("MSRP $49.99");
+    expect(single.queryByTestId("msrp")).toBeNull();
     expect(pack.getByTestId("price").textContent).toBe("$69.99");
-    expect(pack.getByTestId("msrp").textContent).toBe("MSRP $99.98");
+    expect(pack.getByTestId("msrp").querySelector("s")?.textContent).toBe("$79.98");
   });
 
   it("puts the selected offer's price on the Add to Cart button", () => {
