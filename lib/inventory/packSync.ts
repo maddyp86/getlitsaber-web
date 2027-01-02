@@ -148,7 +148,10 @@ async function adjustSingles(inv: PackInventory, delta: number, key: string, ref
       name: "available",
       reason: "correction",
       referenceDocumentUri: reference,
-      changes: [{ inventoryItemId: inv.single.itemId, locationId: inv.locationId, delta }],
+      // Shopify requires changeFromQuantity to be sent (since 2026-04); null
+      // opts out of the compare. Right for a delta: it stays correct if another
+      // sale lands in between, and the idempotency key stops a double count.
+      changes: [{ inventoryItemId: inv.single.itemId, locationId: inv.locationId, delta, changeFromQuantity: null }],
     },
   });
   assertNoUserErrors(data.inventoryAdjustQuantities, "inventoryAdjustQuantities");
