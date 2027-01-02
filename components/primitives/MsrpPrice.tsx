@@ -11,12 +11,12 @@ interface MsrpPriceProps {
 }
 
 /**
- * Sell price first, then the MSRP anchor after it: a visible "MSRP" label and
- * the amount struck through (owner call 2026-12-17, ADR-013: the struck price
- * is labeled MSRP; between 2026-10-05 and then the label was screen-reader
- * only). Only the amount is struck, so the label stays readable. The anchor is
- * hidden entirely when it is not higher than the price. The amount is in the
- * markup once, so search engines and text extractors read one price.
+ * Sell price first, then the reference price after it, struck through, with no
+ * visible label (owner call 2027-01-01, ADR-014: the struck figure is what the
+ * same units cost bought as Singles, never an MSRP, and the word "MSRP" is
+ * gone). Screen readers get the context as hidden text. The anchor is hidden
+ * entirely when it is not higher than the price. The amount is in the markup
+ * once, so search engines and text extractors read one price.
  */
 export default function MsrpPrice({
   price,
@@ -33,7 +33,8 @@ export default function MsrpPrice({
       </span>
       {showAnchor && (
         <span data-testid="msrp" className={msrpClassName}>
-          MSRP <s>{formatPrice(msrp)}</s>
+          <span className="sr-only">Bought as Singles: </span>
+          <s>{formatPrice(msrp)}</s>
         </span>
       )}
     </span>

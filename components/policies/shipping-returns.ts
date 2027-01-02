@@ -142,7 +142,7 @@ export const S05_PARA1: Para = [
 export const S05_PARA2: Para = [
   {
     t: "txt",
-    v: "Our regular price is shown alongside the manufacturer's suggested retail price (MSRP). Purchases at our regular price are not sale purchases and are eligible for returns under the terms above.",
+    v: "Our prices are regular prices. Where the 2-Pack shows a higher struck-through figure, that is the cost of two Singles bought separately, not a former price. Purchases at our regular price are not sale purchases and are eligible for returns under the terms above.",
   },
 ];
 

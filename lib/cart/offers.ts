@@ -45,7 +45,7 @@ export interface OfferQuote {
   id: PackId;
   /** What the shopper pays for one of the pack, before shipping. */
   price: number;
-  /** MSRP for the pack, the struck-through anchor. */
+  /** Reference price for the pack (units as Singles), the struck-through anchor. */
   msrp: number;
   /** Shipping for an order of just this pack. 0 means free. */
   shipping: number;
@@ -61,7 +61,7 @@ export function quoteOffer(offer: PackOffer, campaign: Campaign | null = current
   };
 }
 
-/** Show the MSRP anchor only when it is actually higher than the price. */
+/** Show the struck reference price only when it is actually higher than the price. */
 export function showsMsrpAnchor(quote: OfferQuote): boolean {
   return quote.msrp > quote.price;
 }

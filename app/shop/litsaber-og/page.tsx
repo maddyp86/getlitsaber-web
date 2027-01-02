@@ -9,7 +9,7 @@ import { REVIEWS_ENABLED } from "@/lib/reviews";
 import { getActiveCampaign } from "@/lib/campaign/getActiveCampaign";
 
 const PDP_DESCRIPTION =
-  "Litsaber OG, the interactive LED light-up battery stick. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99, MSRP $49.99. 2-Pack $69.99, MSRP $99.98, ships free.";
+  "Litsaber OG, the interactive LED light-up battery stick. 41 addressable LEDs, 10 selectable colors, 3 interactive modes, 800 mAh battery, aluminum and brass build, 6-month limited warranty. $39.99. 2-Pack $69.99, ships free.";
 
 // The description names the shipping offer, which a campaign changes
 // (lib/campaign), so metadata is resolved per request.
@@ -33,7 +33,7 @@ export default async function PDPPage() {
   const numericProductId = product?.id?.split("/").pop() ?? "";
 
   // Product structured data: one Offer per pack, at the floor-guarded live
-  // Shopify price, with MSRP as the list price. Search results can never
+  // Shopify price. No ListPrice: there is no MSRP (ADR-014). Search results can never
   // advertise a pack below its regular price. Only packs that are their own
   // Shopify variant are listed: before the 2-Pack variant exists, the 2-Pack
   // card is two Singles (lineQty 2) and is not a separate offer.
@@ -53,12 +53,6 @@ export default async function PDPPage() {
       priceCurrency: "USD",
       price: offer.price.toFixed(2),
       availability: offer.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        priceType: "https://schema.org/ListPrice",
-        price: offer.msrp.toFixed(2),
-        priceCurrency: "USD",
-      },
     })),
   };
 

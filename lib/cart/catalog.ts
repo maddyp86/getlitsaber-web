@@ -1,8 +1,8 @@
 // The sellable packs of Litsaber OG Silver (ADR-013). One Shopify product,
 // options Color (Silver) and Pack (Single, 2-Pack), two variants:
 //
-//   Single  LTS-OG-SLV    $39.99   MSRP $49.99   + shipping under $50
-//   2-Pack  LTS-OG-SLV-2  $69.99   MSRP $99.98   ships free
+//   Single  LTS-OG-SLV    $39.99                        + shipping under $50
+//   2-Pack  LTS-OG-SLV-2  $69.99   vs $79.98 as Singles   ships free
 //
 // The 2-Pack is a real variant (not a cart discount) so TikTok Shop, the Meta
 // catalog and creator links can sell it. Its stock is derived from the
@@ -30,13 +30,17 @@ export interface PackSpec {
    * reported (price_floor_violation).
    */
   price: number;
-  /** MSRP for the pack: units x $49.99. Struck through, labeled MSRP. */
+  /**
+   * Reference price for the pack: units x the Single's regular price, what
+   * the same units cost bought as Singles. Struck through next to the price
+   * when higher than it (ADR-014); never a manufacturer's figure.
+   */
   msrp: number;
 }
 
 export const PACKS: Record<PackId, PackSpec> = {
-  single: { id: "single", sku: SINGLE_SKU, units: 1, title: "Single", price: 39.99, msrp: 49.99 },
-  two_pack: { id: "two_pack", sku: TWO_PACK_SKU, units: 2, title: "2-Pack", price: 69.99, msrp: 99.98 },
+  single: { id: "single", sku: SINGLE_SKU, units: 1, title: "Single", price: 39.99, msrp: 39.99 },
+  two_pack: { id: "two_pack", sku: TWO_PACK_SKU, units: 2, title: "2-Pack", price: 69.99, msrp: 79.98 },
 };
 
 /** Display order on the PDP. */

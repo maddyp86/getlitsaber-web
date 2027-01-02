@@ -5,7 +5,7 @@ export type { Para };
 // Website and product disclaimer. Written 2026-11-15 alongside the Age Policy
 // so the storefront states its limits in one place: information is provided
 // as is, the device is for adults, paid and affiliate content is disclosed,
-// the MSRP anchor is explained, and lithium battery handling is spelled out.
+// the 2-Pack's struck as-Singles price is explained, and lithium battery handling is spelled out.
 
 export const QUICK_SUMMARY: Para = [
   { t: "b", v: "Quick summary:" },
@@ -73,7 +73,7 @@ export const S04_PARA1: Para = [
 export const S05_PARA1: Para = [
   {
     t: "txt",
-    v: "Litsaber sells for $39.99 a unit, or $69.99 for the 2-Pack. Both are regular prices. Where you see a higher struck-through price labeled MSRP next to them, that figure is the manufacturer's suggested retail price: $49.99 for one, $99.98 for two. It is a reference price, not a price we previously charged for any particular period, and the difference is not a sale, a discount or a limited-time offer.",
+    v: "Litsaber sells for $39.99 a unit, or $69.99 for the 2-Pack. Both are regular prices. Where you see a higher struck-through price next to the 2-Pack, that figure is what the same two units cost bought as Singles: $79.98. It is a comparison, not a price we previously charged for the 2-Pack, and the difference is not a sale, a discount or a limited-time offer.",
   },
 ];
 
