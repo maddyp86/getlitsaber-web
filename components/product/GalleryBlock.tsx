@@ -381,8 +381,7 @@ export default function GalleryBlock({
   const strip = (
     <div
       ref={stripRef}
-      className="flex flex-row gap-2 overflow-x-auto pb-1 min-w-0 lg:min-h-0 lg:w-[68px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0"
-      style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,255,255,0.2) transparent" }}
+      className="flex flex-row gap-2 overflow-x-auto pb-1 min-w-0 lg:min-h-0 lg:w-[72px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0 gallery-strip"
     >
       {GALLERY_IMAGES.map((img, i) => (
         <button
@@ -431,7 +430,7 @@ export default function GalleryBlock({
         column to its LEFT, exactly as tall as the photo (the rail is absolutely
         positioned in the padding, so the photo alone sets the height): a row
         underneath sat below the fold on laptop screens. */}
-    <div className="relative flex flex-col gap-3 w-full lg:pl-[78px]">
+    <div className="relative flex flex-col gap-3 w-full lg:pl-[82px]">
       {/* Main viewer: only the active image (plus hidden neighbour preloads) is
           mounted. Rendering all 28 full-size images at once used to crash
           mobile Safari (OOM). */}
